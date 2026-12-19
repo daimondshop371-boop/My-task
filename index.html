@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 520px; margin: 24px auto; padding: 0 16px; background: #111; color: #f3f4f6; }
+    .card { background: #1b1d24; padding: 16px; border-radius: 12px; margin-bottom: 16px; }
+    input, button { width: 100%; padding: 10px; margin-top: 8px; border-radius: 8px; border: 1px solid #333; box-sizing: border-box; }
+    input { background: #111; color: #fff; }
+    button { background: #2563eb; color: #fff; border: none; font-weight: 600; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2b2f3a; }
+    .total { font-size: 18px; font-weight: 700; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>খরচের হিসাব</h2>
+    <input id="title" type="text" placeholder="কিসের খরচ (যেমন: বাজার)" />
+    <input id="amount" type="number" placeholder="টাকার পরিমাণ" />
+    <button id="addBtn" type="button">যোগ করুন</button>
+    <div class="total">মোট: <span id="total">0</span> ৳</div>
+  </div>
+
+  <div class="card">
+    <ul id="list"></ul>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const expensesRef = collection(db, "expenses");
+
+    const titleEl = document.getElementById("title");
+    const amountEl = document.getElementById("amount");
+    const listEl = document.getElementById("list");
+    const totalEl = document.getElementById("total");
+
+    document.getElementById("addBtn").addEventListener("click", async () => {
+      const title = titleEl.value.trim();
+      const amount = Number(amountEl.value);
+      if (!title || !amount) return;
+      await addDoc(expensesRef, { title, amount, createdAt: serverTimestamp() });
+      titleEl.value = "";
+      amountEl.value = "";
+    });
+
+    const q = query(expensesRef, orderBy("createdAt", "desc"));
+    onSnapshot(q, (snap) => {
+      let sum = 0;
+      listEl.innerHTML = "";
+      snap.forEach((doc) => {
+        const d = doc.data();
+        sum += Number(d.amount || 0);
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${d.title}</span><strong>${d.amount} ৳</strong>`;
+        listEl.appendChild(li);
+      });
+      totalEl.textContent = sum;
+    });
+  </script>
+</body>
+</html>
