@@ -34,7 +34,20 @@
       border-radius: 16px;
       margin-bottom: 14px;
     }
-    .header h1 { font-size: 22px; margin-bottom: 4px; }
+    .header h1 { font-size: 22px; margin-bottom: 6px; }
+    .owner-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
     .header p { font-size: 13px; color: #d1fae5; margin-bottom: 12px; }
     .toolbar {
       display: flex;
@@ -133,21 +146,76 @@
     .amber { color: #fbbf24; }
     .purple { color: #a78bfa; }
 
-    .cat-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .cat-list {
+      display: flex;
+      flex-direction: column;
       gap: 8px;
     }
-    .cat-item {
+    .cat-dropdown {
       background: var(--input);
-      padding: 10px 12px;
-      border-radius: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .cat-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cat-trigger-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .cat-arrow {
+      font-size: 12px;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+    }
+    .cat-dropdown.open .cat-arrow {
+      transform: rotate(180deg);
+      color: #34d399;
+    }
+    .cat-panel {
+      display: none;
+      padding: 0 14px 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .cat-dropdown.open .cat-panel {
+      display: block;
+    }
+    .cat-detail-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
       font-size: 13px;
     }
-    .cat-item strong { font-size: 14px; color: #f9fafb; }
+    .cat-detail-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .cat-detail-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .cat-empty {
+      padding: 10px 0 2px;
+      font-size: 12px;
+      color: var(--muted);
+    }
 
     .tabs {
       display: flex;
@@ -220,6 +288,7 @@
 
   <div class="header">
     <h1>আমার হিসাব খাতা</h1>
+    <div class="owner-box">এপসের মালিক মোঃ বেলাল মাহমুদ</div>
     <p>মাসিক আয়, দৈনিক খরচ, ধার-পাওনা ও উত্তোলনের হিসাব</p>
     <div class="toolbar">
       <select id="monthSelect"></select>
@@ -264,17 +333,58 @@
     </div>
   </div>
 
-  <!-- খাতভিত্তিক মোট খরচ -->
+  <!-- খাতভিত্তিক মোট খরচ (ড্রপডাউনসহ) -->
   <div class="card">
     <h2>খাতভিত্তিক মোট খরচ</h2>
-    <div class="sub">প্রতিটি খাতের আলাদা মোট হিসাব</div>
-    <div class="cat-grid">
-      <div class="cat-item"><span>মোট বাজার খরচ</span><strong>৳ <span id="cat_bazar">0</span></strong></div>
-      <div class="cat-item"><span>মোট গাড়ি ভাড়া</span><strong>৳ <span id="cat_transport">0</span></strong></div>
-      <div class="cat-item"><span>মোট সকালের নাস্তা</span><strong>৳ <span id="cat_breakfast">0</span></strong></div>
-      <div class="cat-item"><span>মোট দুপুরের খাবার</span><strong>৳ <span id="cat_lunch">0</span></strong></div>
-      <div class="cat-item"><span>মোট মোবাইল রিচার্জ</span><strong>৳ <span id="cat_recharge">0</span></strong></div>
-      <div class="cat-item"><span>অন্যান্য খরচ</span><strong>৳ <span id="cat_other">0</span></strong></div>
+    <div class="sub">যেকোনো খাতে ক্লিক করে তারিখ, নম্বর ও টাকার বিস্তারিত দেখুন</div>
+    <div class="cat-list" id="categoryDropdowns">
+      <div class="cat-dropdown" data-cat="bazar">
+        <button class="cat-trigger" type="button">
+          <span>মোট বাজার খরচ</span>
+          <span class="cat-trigger-right"><strong>৳ <span id="cat_bazar">0</span></strong><span class="cat-arrow">▼</span></span>
+        </button>
+        <div class="cat-panel" id="panel_bazar"></div>
+      </div>
+
+      <div class="cat-dropdown" data-cat="transport">
+        <button class="cat-trigger" type="button">
+          <span>মোট গাড়ি ভাড়া</span>
+          <span class="cat-trigger-right"><strong>৳ <span id="cat_transport">0</span></strong><span class="cat-arrow">▼</span></span>
+        </button>
+        <div class="cat-panel" id="panel_transport"></div>
+      </div>
+
+      <div class="cat-dropdown" data-cat="breakfast">
+        <button class="cat-trigger" type="button">
+          <span>মোট সকালের নাস্তা</span>
+          <span class="cat-trigger-right"><strong>৳ <span id="cat_breakfast">0</span></strong><span class="cat-arrow">▼</span></span>
+        </button>
+        <div class="cat-panel" id="panel_breakfast"></div>
+      </div>
+
+      <div class="cat-dropdown" data-cat="lunch">
+        <button class="cat-trigger" type="button">
+          <span>মোট দুপুরের খাবার</span>
+          <span class="cat-trigger-right"><strong>৳ <span id="cat_lunch">0</span></strong><span class="cat-arrow">▼</span></span>
+        </button>
+        <div class="cat-panel" id="panel_lunch"></div>
+      </div>
+
+      <div class="cat-dropdown" data-cat="recharge">
+        <button class="cat-trigger" type="button">
+          <span>মোট মোবাইল রিচার্জ</span>
+          <span class="cat-trigger-right"><strong>৳ <span id="cat_recharge">0</span></strong><span class="cat-arrow">▼</span></span>
+        </button>
+        <div class="cat-panel" id="panel_recharge"></div>
+      </div>
+
+      <div class="cat-dropdown" data-cat="other">
+        <button class="cat-trigger" type="button">
+          <span>অন্যান্য খরচ</span>
+          <span class="cat-trigger-right"><strong>৳ <span id="cat_other">0</span></strong><span class="cat-arrow">▼</span></span>
+        </button>
+        <div class="cat-panel" id="panel_other"></div>
+      </div>
     </div>
   </div>
 
@@ -297,7 +407,7 @@
         <option value="recharge">মোবাইল রিচার্জ</option>
         <option value="other">অন্যান্য খরচ</option>
       </select>
-      <input type="text" id="expNote" placeholder="বিবরণ (যেমন: সবজি ও মাছ / অফিস যাতায়াত)" />
+      <input type="text" id="expNote" placeholder="বিবরণ (যেমন: 017XXXXXXXX / সবজি ও মাছ)" />
       <input type="number" id="expAmount" placeholder="টাকার পরিমাণ (৳)" />
       <input type="date" id="expDate" />
       <button class="btn-primary" id="addExpenseBtn" type="button">খরচ যোগ করুন</button>
@@ -458,15 +568,50 @@
       }
     }
 
+    function renderCategoryDropdowns(expenses) {
+      const grouped = { bazar: [], transport: [], breakfast: [], lunch: [], recharge: [], other: [] };
+      const totals = { bazar: 0, transport: 0, breakfast: 0, lunch: 0, recharge: 0, other: 0 };
+
+      expenses.forEach((item) => {
+        const cat = grouped[item.category] ? item.category : "other";
+        const amt = Number(item.amount || 0);
+        totals[cat] += amt;
+        grouped[cat].push({ ...item, amount: amt });
+      });
+
+      Object.keys(totals).forEach((cat) => {
+        document.getElementById(`cat_${cat}`).textContent = totals[cat];
+        const panel = document.getElementById(`panel_${cat}`);
+        const items = grouped[cat];
+
+        if (!items.length) {
+          panel.innerHTML = `<div class="cat-empty">এই খাতে কোনো খরচ নেই</div>`;
+          return;
+        }
+
+        panel.innerHTML = items.map((item) => {
+          const labelPrefix = cat === "recharge" ? "নম্বর/বিবরণ: " : "বিবরণ: ";
+          const noteText = item.note ? `${labelPrefix}${item.note}` : "বিবরণ দেওয়া হয়নি";
+          return `
+            <div class="cat-detail-item">
+              <div>
+                <div><strong>তারিখ: ${item.date || "—"}</strong></div>
+                <div class="cat-detail-meta">${noteText}</div>
+              </div>
+              <strong class="red">৳ ${item.amount}</strong>
+            </div>
+          `;
+        }).join("");
+      });
+    }
+
     function render() {
       const ym = monthSelect.value || "2026-12";
       const mData = getMonthData(ym);
       monthLabel.textContent = formatMonthName(ym);
       document.getElementById("incomeInput").value = mData.income || "";
 
-      const totals = { bazar: 0, transport: 0, breakfast: 0, lunch: 0, recharge: 0, other: 0 };
       let totalExp = 0;
-
       const expList = document.getElementById("expenseList");
       expList.innerHTML = "";
 
@@ -476,8 +621,6 @@
         mData.expenses.forEach((item, idx) => {
           const amt = Number(item.amount || 0);
           totalExp += amt;
-          if (totals[item.category] !== undefined) totals[item.category] += amt;
-          else totals.other += amt;
 
           const li = document.createElement("li");
           li.innerHTML = `
@@ -494,9 +637,7 @@
         });
       }
 
-      Object.keys(totals).forEach((k) => {
-        document.getElementById(`cat_${k}`).textContent = totals[k];
-      });
+      renderCategoryDropdowns(mData.expenses);
 
       let totalReceivable = 0;
       let totalPayable = 0;
@@ -538,7 +679,6 @@
         });
       }
 
-      // উত্তোলনের তালিকা রেন্ডার
       let totalWithdrawn = 0;
       const withdrawList = document.getElementById("withdrawList");
       withdrawList.innerHTML = "";
@@ -582,6 +722,13 @@
       document.getElementById("totalPayable").textContent = totalPayable;
       document.getElementById("totalWithdrawn").textContent = totalWithdrawn;
     }
+
+    document.getElementById("categoryDropdowns").addEventListener("click", (e) => {
+      const trigger = e.target.closest(".cat-trigger");
+      if (!trigger) return;
+      const box = trigger.closest(".cat-dropdown");
+      if (box) box.classList.toggle("open");
+    });
 
     monthSelect.addEventListener("change", render);
 
@@ -646,7 +793,6 @@
       }
     });
 
-    // উত্তোলন যোগ ও মুছা
     document.getElementById("addWithdrawBtn").addEventListener("click", async () => {
       const source = document.getElementById("withdrawSource").value;
       const amount = Number(document.getElementById("withdrawAmount").value);
@@ -671,7 +817,6 @@
       render();
     });
 
-    // ট্যাব পরিবর্তন
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
