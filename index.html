@@ -16,6 +16,7 @@
       --red: #ef4444;
       --blue: #3b82f6;
       --amber: #f59e0b;
+      --purple: #8b5cf6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -97,6 +98,17 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .btn-purple {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--purple);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
 
     .summary-grid {
       display: grid;
@@ -119,6 +131,7 @@
     .red { color: #f87171; }
     .blue { color: #60a5fa; }
     .amber { color: #fbbf24; }
+    .purple { color: #a78bfa; }
 
     .cat-grid {
       display: grid;
@@ -138,18 +151,20 @@
 
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 12px;
     }
     .tab-btn {
       flex: 1;
-      padding: 10px;
+      padding: 10px 6px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--input);
       color: var(--muted);
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      text-align: center;
     }
     .tab-btn.active {
       background: var(--green);
@@ -168,7 +183,7 @@
     }
     .list li:last-child { border-bottom: none; }
     .item-title { font-weight: 600; font-size: 14px; }
-    .item-meta { font-size: 12px; color: var(--muted); }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .badge {
       display: inline-block;
       padding: 2px 8px;
@@ -180,6 +195,9 @@
     .badge-due { background: rgba(16, 185, 129, 0.2); color: #34d399; }
     .badge-owed { background: rgba(239, 68, 68, 0.2); color: #f87171; }
     .badge-settled { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+    .badge-bkash { background: rgba(236, 72, 153, 0.22); color: #f472b6; }
+    .badge-nagad { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
+    .badge-bank { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
 
     .mini-actions { display: flex; gap: 6px; align-items: center; }
     .btn-xs {
@@ -202,7 +220,7 @@
 
   <div class="header">
     <h1>আমার হিসাব খাতা</h1>
-    <p>মাসিক আয়, দৈনিক খরচ ও ধার-পাওনার সহজ হিসাব</p>
+    <p>মাসিক আয়, দৈনিক খরচ, ধার-পাওনা ও উত্তোলনের হিসাব</p>
     <div class="toolbar">
       <select id="monthSelect"></select>
       <button class="btn-amber" id="backupBtn" type="button">JSON ব্যাকআপ</button>
@@ -260,13 +278,14 @@
     </div>
   </div>
 
-  <!-- ট্যাব: দৈনিক খরচ ও ধার-পাওনা -->
+  <!-- ৩টি ট্যাব: দৈনিক খরচ, ধার ও পাওনা, উত্তোলন -->
   <div class="tabs">
     <button class="tab-btn active" data-tab="expenseTab" type="button">দৈনিক খরচ যোগ</button>
     <button class="tab-btn" data-tab="loanTab" type="button">ধার ও পাওনা</button>
+    <button class="tab-btn" data-tab="withdrawTab" type="button">বিকাশ/নগদ/ব্যাংক</button>
   </div>
 
-  <!-- দৈনিক খরচ ফর্ম ও তালিকা -->
+  <!-- ১. দৈনিক খরচ ফর্ম ও তালিকা -->
   <div id="expenseTab">
     <div class="card">
       <h2>নতুন খরচ লিখুন</h2>
@@ -290,7 +309,7 @@
     </div>
   </div>
 
-  <!-- ধার-পাওনা ফর্ম ও তালিকা -->
+  <!-- ২. ধার-পাওনা ফর্ম ও তালিকা -->
   <div id="loanTab" style="display:none;">
     <div class="card">
       <h2>পাওনা ও দেনার হিসাব</h2>
@@ -308,6 +327,29 @@
     <div class="card">
       <h2>পাওনা ও দেনার তালিকা</h2>
       <ul class="list" id="loanList"></ul>
+    </div>
+  </div>
+
+  <!-- ৩. বিকাশ / নগদ / ব্যাংক থেকে উত্তোলন ফর্ম ও তালিকা -->
+  <div id="withdrawTab" style="display:none;">
+    <div class="card">
+      <h2>বিকাশ / নগদ / ব্যাংক থেকে উত্তোলন</h2>
+      <div class="sub">মোট উত্তোলিত টাকা: <strong class="purple">৳ <span id="totalWithdrawn">0</span></strong></div>
+      <select id="withdrawSource" class="form-control">
+        <option value="bkash">বিকাশ থেকে উত্তোলন</option>
+        <option value="nagad">নগদ থেকে উত্তোলন</option>
+        <option value="bank">ব্যাংক থেকে উত্তোলন</option>
+      </select>
+      <input type="number" id="withdrawAmount" placeholder="উত্তোলনের পরিমাণ (৳)" />
+      <input type="text" id="withdrawTo" placeholder="উত্তোলন করে কাকে দিয়েছি (যেমন: বাসায় / রহিম ভাই / নিজের কাছে)" />
+      <input type="text" id="withdrawPurpose" placeholder="কী বাবদ খরচ করেছি (যেমন: বাজার, বিল, চিকিৎসা)" />
+      <input type="date" id="withdrawDate" />
+      <button class="btn-purple" id="addWithdrawBtn" type="button">উত্তোলন হিসাব যোগ করুন</button>
+    </div>
+
+    <div class="card">
+      <h2>উত্তোলনের তালিকা</h2>
+      <ul class="list" id="withdrawList"></ul>
     </div>
   </div>
 
@@ -333,6 +375,12 @@
       other: "অন্যান্য খরচ"
     };
 
+    const WITHDRAW_LABELS = {
+      bkash: "বিকাশ",
+      nagad: "নগদ",
+      bank: "ব্যাংক"
+    };
+
     let state = { months: {} };
     try {
       const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{"months":{}}');
@@ -350,6 +398,7 @@
     const todayStr = now.toISOString().split("T")[0];
     document.getElementById("expDate").value = todayStr;
     document.getElementById("loanDate").value = todayStr;
+    document.getElementById("withdrawDate").value = todayStr;
 
     function formatMonthName(ym) {
       const [y, m] = ym.split("-");
@@ -381,14 +430,17 @@
 
     function getMonthData(ym) {
       if (!state.months[ym]) {
-        state.months[ym] = { income: 0, expenses: [], loans: [] };
+        state.months[ym] = { income: 0, expenses: [], loans: [], withdrawals: [] };
+      }
+      if (!Array.isArray(state.months[ym].withdrawals)) {
+        state.months[ym].withdrawals = [];
       }
       return state.months[ym];
     }
 
     function normalizeLoanType(type) {
       if (type === "owed") return "owed";
-      return "due"; // "due" এবং পুরোনো "given" উভয়ই পাওনা হিসেবে গণ্য হবে
+      return "due";
     }
 
     async function persist() {
@@ -446,8 +498,8 @@
         document.getElementById(`cat_${k}`).textContent = totals[k];
       });
 
-      let totalReceivable = 0; // আমি কারো কাছে টাকা পাব (পাওনা)
-      let totalPayable = 0;    // কেউ আমার কাছে টাকা পাবে (দেনা)
+      let totalReceivable = 0;
+      let totalPayable = 0;
       const loanList = document.getElementById("loanList");
       loanList.innerHTML = "";
 
@@ -486,12 +538,49 @@
         });
       }
 
+      // উত্তোলনের তালিকা রেন্ডার
+      let totalWithdrawn = 0;
+      const withdrawList = document.getElementById("withdrawList");
+      withdrawList.innerHTML = "";
+
+      if (mData.withdrawals.length === 0) {
+        withdrawList.innerHTML = `<li class="item-meta">কোনো উত্তোলনের হিসাব নেই</li>`;
+      } else {
+        mData.withdrawals.forEach((w, idx) => {
+          const amt = Number(w.amount || 0);
+          totalWithdrawn += amt;
+          const srcName = WITHDRAW_LABELS[w.source] || "উত্তোলন";
+          const badgeCls = w.source === "bkash" ? "badge-bkash" : (w.source === "nagad" ? "badge-nagad" : "badge-bank");
+
+          const details = [];
+          if (w.givenTo) details.push(`কাকে দিয়েছি: ${w.givenTo}`);
+          if (w.purpose) details.push(`খরচের খাত: ${w.purpose}`);
+
+          const li = document.createElement("li");
+          li.innerHTML = `
+            <div>
+              <div class="item-title">
+                <span class="badge ${badgeCls}">${srcName}</span>
+                ${w.givenTo ? w.givenTo : (w.purpose || "উত্তোলন")}
+              </div>
+              <div class="item-meta">${details.join(" • ")}${details.length && w.date ? " • " : ""}${w.date || ""}</div>
+            </div>
+            <div class="mini-actions">
+              <strong class="purple">৳ ${amt}</strong>
+              <button class="btn-xs btn-danger" data-del-withdraw="${idx}" type="button">মুছুন</button>
+            </div>
+          `;
+          withdrawList.appendChild(li);
+        });
+      }
+
       const income = Number(mData.income || 0);
       document.getElementById("totalIncome").textContent = income;
       document.getElementById("totalExpense").textContent = totalExp;
       document.getElementById("balanceAmount").textContent = income - totalExp;
       document.getElementById("totalReceivable").textContent = totalReceivable;
       document.getElementById("totalPayable").textContent = totalPayable;
+      document.getElementById("totalWithdrawn").textContent = totalWithdrawn;
     }
 
     monthSelect.addEventListener("change", render);
@@ -557,6 +646,32 @@
       }
     });
 
+    // উত্তোলন যোগ ও মুছা
+    document.getElementById("addWithdrawBtn").addEventListener("click", async () => {
+      const source = document.getElementById("withdrawSource").value;
+      const amount = Number(document.getElementById("withdrawAmount").value);
+      const givenTo = document.getElementById("withdrawTo").value.trim();
+      const purpose = document.getElementById("withdrawPurpose").value.trim();
+      const date = document.getElementById("withdrawDate").value || todayStr;
+      if (!amount || amount <= 0) return;
+
+      getMonthData(monthSelect.value).withdrawals.unshift({ source, amount, givenTo, purpose, date });
+      document.getElementById("withdrawAmount").value = "";
+      document.getElementById("withdrawTo").value = "";
+      document.getElementById("withdrawPurpose").value = "";
+      await persist();
+      render();
+    });
+
+    document.getElementById("withdrawList").addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-del-withdraw]");
+      if (!btn) return;
+      getMonthData(monthSelect.value).withdrawals.splice(Number(btn.dataset.delWithdraw), 1);
+      await persist();
+      render();
+    });
+
+    // ট্যাব পরিবর্তন
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -564,6 +679,7 @@
         const target = btn.dataset.tab;
         document.getElementById("expenseTab").style.display = target === "expenseTab" ? "block" : "none";
         document.getElementById("loanTab").style.display = target === "loanTab" ? "block" : "none";
+        document.getElementById("withdrawTab").style.display = target === "withdrawTab" ? "block" : "none";
       });
     });
 
@@ -612,6 +728,11 @@
         const t = normalizeLoanType(l.type) === "owed" ? "দেনা" : "পাওনা";
         csv += `${t},"${l.person}","${(l.note || "").replace(/"/g, '""')}",${l.amount},${l.date}\n`;
       });
+      mData.withdrawals.forEach((w) => {
+        const src = WITHDRAW_LABELS[w.source] || w.source;
+        const info = [w.givenTo ? `কাকে: ${w.givenTo}` : "", w.purpose ? `বাবদ: ${w.purpose}` : ""].filter(Boolean).join(" | ");
+        csv += `উত্তোলন (${src}),"${(w.givenTo || "").replace(/"/g, '""')}","${info.replace(/"/g, '""')}",${w.amount},${w.date}\n`;
+      });
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -621,7 +742,7 @@
 
     document.getElementById("clearMonthBtn").addEventListener("click", async () => {
       if (!confirm("এই মাসের সব হিসাব মুছে ফেলতে চান?")) return;
-      state.months[monthSelect.value] = { income: 0, expenses: [], loans: [] };
+      state.months[monthSelect.value] = { income: 0, expenses: [], loans: [], withdrawals: [] };
       await persist();
       render();
     });
