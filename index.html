@@ -110,6 +110,9 @@
       border-radius: 14px;
       padding: 14px;
     }
+    .stat-box.span-2 {
+      grid-column: 1 / -1;
+    }
     .stat-box .label { font-size: 12px; color: var(--muted); }
     .stat-box .val { font-size: 20px; font-weight: 800; margin-top: 4px; }
     .green { color: #34d399; }
@@ -174,9 +177,9 @@
       font-weight: 600;
       margin-right: 4px;
     }
-    .badge-given { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
-    .badge-due { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
-    .badge-settled { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-due { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .badge-owed { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .badge-settled { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
 
     .mini-actions { display: flex; gap: 6px; align-items: center; }
     .btn-xs {
@@ -219,7 +222,7 @@
     <button class="btn-primary" id="saveIncomeBtn" type="button">আয় সংরক্ষণ করুন</button>
   </div>
 
-  <!-- সারসংক্ষেপ -->
+  <!-- সারসংক্ষেপ (৫টি ঘর) -->
   <div class="summary-grid">
     <div class="stat-box">
       <div class="label">মোট মাসিক আয়</div>
@@ -234,8 +237,12 @@
       <div class="val blue">৳ <span id="balanceAmount">0</span></div>
     </div>
     <div class="stat-box">
-      <div class="label">ধার / পাওনা বাকি</div>
-      <div class="val amber">৳ <span id="totalLoan">0</span></div>
+      <div class="label">পাওনা (টাকা পাব)</div>
+      <div class="val green">৳ <span id="totalReceivable">0</span></div>
+    </div>
+    <div class="stat-box span-2">
+      <div class="label">দেনা (টাকা পাবে)</div>
+      <div class="val red">৳ <span id="totalPayable">0</span></div>
     </div>
   </div>
 
@@ -286,10 +293,10 @@
   <!-- ধার-পাওনা ফর্ম ও তালিকা -->
   <div id="loanTab" style="display:none;">
     <div class="card">
-      <h2>ধার দেওয়া / পাওনা হিসাব</h2>
+      <h2>পাওনা ও দেনার হিসাব</h2>
       <select id="loanType" class="form-control">
-        <option value="given">কাউকে ধার দিয়েছি</option>
-        <option value="due">কারো কাছে টাকা পাব (পাওনা)</option>
+        <option value="due">আমি কারো কাছে টাকা পাব (পাওনা)</option>
+        <option value="owed">কেউ আমার কাছে টাকা পাবে (দেনা)</option>
       </select>
       <input type="text" id="loanPerson" placeholder="ব্যক্তির নাম (যেমন: করিম ভাই)" />
       <input type="number" id="loanAmount" placeholder="টাকার পরিমাণ (৳)" />
@@ -299,7 +306,7 @@
     </div>
 
     <div class="card">
-      <h2>ধার ও পাওনার তালিকা</h2>
+      <h2>পাওনা ও দেনার তালিকা</h2>
       <ul class="list" id="loanList"></ul>
     </div>
   </div>
@@ -379,6 +386,11 @@
       return state.months[ym];
     }
 
+    function normalizeLoanType(type) {
+      if (type === "owed") return "owed";
+      return "due"; // "due" এবং পুরোনো "given" উভয়ই পাওনা হিসেবে গণ্য হবে
+    }
+
     async function persist() {
       localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
       if (db && firestoreApi) {
@@ -434,18 +446,29 @@
         document.getElementById(`cat_${k}`).textContent = totals[k];
       });
 
-      let activeLoan = 0;
+      let totalReceivable = 0; // আমি কারো কাছে টাকা পাব (পাওনা)
+      let totalPayable = 0;    // কেউ আমার কাছে টাকা পাবে (দেনা)
       const loanList = document.getElementById("loanList");
       loanList.innerHTML = "";
 
       if (mData.loans.length === 0) {
-        loanList.innerHTML = `<li class="item-meta">কোনো ধার বা পাওনার হিসাব নেই</li>`;
+        loanList.innerHTML = `<li class="item-meta">কোনো পাওনা বা দেনার হিসাব নেই</li>`;
       } else {
         mData.loans.forEach((item, idx) => {
           const amt = Number(item.amount || 0);
-          if (!item.settled) activeLoan += amt;
-          const badgeClass = item.settled ? "badge-settled" : (item.type === "given" ? "badge-given" : "badge-due");
-          const badgeText = item.settled ? "পরিশোধিত" : (item.type === "given" ? "ধার দেওয়া" : "টাকা পাব");
+          const type = normalizeLoanType(item.type);
+
+          if (!item.settled) {
+            if (type === "owed") totalPayable += amt;
+            else totalReceivable += amt;
+          }
+
+          const badgeClass = item.settled
+            ? "badge-settled"
+            : (type === "owed" ? "badge-owed" : "badge-due");
+          const badgeText = item.settled
+            ? "পরিশোধিত"
+            : (type === "owed" ? "দেনা (টাকা পাবে)" : "পাওনা (টাকা পাব)");
 
           const li = document.createElement("li");
           li.innerHTML = `
@@ -454,8 +477,8 @@
               <div class="item-meta">${item.date || ""} ${item.note ? "• " + item.note : ""}</div>
             </div>
             <div class="mini-actions">
-              <strong class="amber">৳ ${amt}</strong>
-              <button class="btn-xs btn-dark" data-toggle-loan="${idx}" type="button">${item.settled ? "বাকি" : "পাইছি"}</button>
+              <strong class="${type === "owed" ? "red" : "green"}">৳ ${amt}</strong>
+              <button class="btn-xs btn-dark" data-toggle-loan="${idx}" type="button">${item.settled ? "বাকি" : "নিষ্পত্তি"}</button>
               <button class="btn-xs btn-danger" data-del-loan="${idx}" type="button">মুছুন</button>
             </div>
           `;
@@ -467,7 +490,8 @@
       document.getElementById("totalIncome").textContent = income;
       document.getElementById("totalExpense").textContent = totalExp;
       document.getElementById("balanceAmount").textContent = income - totalExp;
-      document.getElementById("totalLoan").textContent = activeLoan;
+      document.getElementById("totalReceivable").textContent = totalReceivable;
+      document.getElementById("totalPayable").textContent = totalPayable;
     }
 
     monthSelect.addEventListener("change", render);
@@ -585,7 +609,7 @@
         csv += `দৈনিক খরচ,${CAT_LABELS[x.category] || x.category},"${(x.note || "").replace(/"/g, '""')}",${x.amount},${x.date}\n`;
       });
       mData.loans.forEach((l) => {
-        const t = l.type === "given" ? "ধার দেওয়া" : "পাওনা";
+        const t = normalizeLoanType(l.type) === "owed" ? "দেনা" : "পাওনা";
         csv += `${t},"${l.person}","${(l.note || "").replace(/"/g, '""')}",${l.amount},${l.date}\n`;
       });
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
