@@ -38,14 +38,15 @@
     .header h1 { font-size: 22px; margin-bottom: 8px; }
     .owner-box {
       display: inline-block;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #111827;
+      background: #022c22;
+      color: #6ee7b7;
+      border: 1px solid #10b981;
       padding: 8px 14px;
       border-radius: 10px;
       font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.2px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
       margin-bottom: 10px;
     }
     .header p { font-size: 13px; color: #d1fae5; margin-bottom: 12px; }
@@ -55,7 +56,7 @@
       gap: 8px;
       align-items: center;
     }
-    .toolbar select, .toolbar button {
+    .toolbar select, .toolbar > button, .backup-trigger {
       padding: 8px 12px;
       border-radius: 10px;
       border: none;
@@ -68,7 +69,56 @@
     .btn-blue { background: var(--blue); color: #fff; }
     .btn-dark { background: #1f2937; color: #fff; border: 1px solid #374151 !important; }
     .btn-danger { background: var(--red); color: #fff; }
-    .btn-purple-sm { background: var(--purple); color: #fff; }
+
+    /* ব্যাকআপ ড্রপডাউন */
+    .backup-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .backup-trigger {
+      background: var(--amber);
+      color: #111827;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .backup-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 175px;
+      background: #181b23;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      z-index: 50;
+    }
+    .backup-dropdown.open .backup-menu {
+      display: flex;
+    }
+    .backup-menu button {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .backup-menu button:hover {
+      background: var(--input);
+    }
+    .backup-menu button.menu-danger {
+      color: #f87171;
+    }
 
     .pin-bar {
       margin-top: 10px;
@@ -159,6 +209,13 @@
       border-radius: 14px;
       padding: 14px;
     }
+    .stat-box.lockable {
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .stat-box.lockable:hover {
+      border-color: #34d399;
+    }
     .stat-box .label {
       font-size: 12px;
       color: var(--muted);
@@ -176,9 +233,7 @@
     .pink { color: #f472b6; }
 
     .wallet-box {
-      cursor: pointer;
       border-color: rgba(167, 139, 250, 0.45);
-      transition: border-color 0.2s;
     }
     .wallet-box:hover { border-color: #a78bfa; }
     .wallet-panel {
@@ -324,6 +379,8 @@
     .badge-nagad { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
     .badge-rocket { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
     .badge-bank { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
+    .badge-in { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+    .badge-out { background: rgba(239, 68, 68, 0.22); color: #f87171; }
 
     .mini-actions { display: flex; gap: 6px; align-items: center; }
     .btn-xs {
@@ -341,7 +398,7 @@
       margin-top: 10px;
     }
 
-    /* মডাল (পিন ও নিষ্পত্তি মাধ্যম নির্বাচনের জন্য) */
+    /* মডাল */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -382,23 +439,31 @@
 
   <div class="header">
     <h1>আমার হিসাব খাতা</h1>
-    <div class="owner-box">এপসের মালিক মোঃ বেলাল মাহমুদ</div>
-    <p>মাসিক আয়, দৈনিক খরচ, ধার-পাওনা ও উত্তোলনের হিসাব</p>
+    <div class="owner-box">এপসের মালিকের নামঃ মোঃ বেলাল মাহমুদ</div>
+    <p>মাসিক আয়, দৈনিক খরচ, ধার-পাওনা ও ওয়ালেট হিসাব</p>
     <div class="toolbar">
       <select id="monthSelect"></select>
-      <button class="btn-amber" id="backupBtn" type="button">JSON ব্যাকআপ</button>
-      <button class="btn-blue" id="restoreBtn" type="button">JSON রিস্টোর</button>
-      <button class="btn-dark" id="csvBtn" type="button">CSV ডাউনলোড</button>
-      <button class="btn-danger" id="clearMonthBtn" type="button">মাস মুছুন</button>
+
+      <!-- ব্যাকআপ ড্রপডাউন -->
+      <div class="backup-dropdown" id="backupDropdown">
+        <button class="backup-trigger" id="backupMenuBtn" type="button">ব্যাকআপ <span>▼</span></button>
+        <div class="backup-menu">
+          <button id="backupBtn" type="button">JSON ব্যাকআপ</button>
+          <button id="restoreBtn" type="button">JSON রিস্টোর</button>
+          <button id="csvBtn" type="button">CSV ডাউনলোড</button>
+          <button id="clearMonthBtn" class="menu-danger" type="button">মাস মুছুন</button>
+        </div>
+      </div>
+
       <input type="file" id="restoreFile" accept=".json" style="display:none" />
     </div>
 
     <!-- পিন সিকিউরিটি বার -->
     <div class="pin-bar">
-      <span id="lockIndicator">🔒 ব্যালেন্স ও এডিট লক করা আছে</span>
+      <span id="lockIndicator">🔒 ৪টি ব্যালেন্স ঘর পিন সুরক্ষিত</span>
       <div class="pin-bar-actions">
-        <button class="pin-chip btn-amber" id="toggleLockBtn" type="button">পিন দিয়ে খুলুন</button>
-        <button class="pin-chip btn-dark" id="changePinBtn" type="button">পিন পরিবর্তন</button>
+        <button class="pin-chip btn-dark" id="lockAllBtn" type="button" style="display:none;">সব লক করুন</button>
+        <button class="pin-chip btn-amber" id="changePinBtn" type="button">পিন পরিবর্তন</button>
       </div>
     </div>
 
@@ -413,30 +478,41 @@
     <button class="btn-primary" id="saveIncomeBtn" type="button">আয় সংরক্ষণ করুন</button>
   </div>
 
-  <!-- সারসংক্ষেপ (৬টি ঘর) -->
+  <!-- সারসংক্ষেপ (৬টি ঘর: ২টি ওপেন, ৪টি আলাদা পিন-লক) -->
   <div class="summary-grid">
-    <div class="stat-box">
-      <div class="label"><span>মোট মাসিক আয়</span><span>🔒</span></div>
+    <!-- ১. মোট মাসিক আয় (পিন সুরক্ষিত) -->
+    <div class="stat-box lockable" data-card-lock="income">
+      <div class="label"><span>মোট মাসিক আয়</span><span id="icon_income">🔒</span></div>
       <div class="val green" id="totalIncomeDisplay">••••••</div>
     </div>
+
+    <!-- ২. মোট দৈনিক খরচ (সবসময় ওপেন) -->
     <div class="stat-box">
       <div class="label"><span>মোট দৈনিক খরচ</span></div>
       <div class="val red">৳ <span id="totalExpense">0</span></div>
     </div>
-    <div class="stat-box">
-      <div class="label"><span>অবশিষ্ট ব্যালেন্স</span><span>🔒</span></div>
+
+    <!-- ৩. অবশিষ্ট ব্যালেন্স (পিন সুরক্ষিত) -->
+    <div class="stat-box lockable" data-card-lock="balance">
+      <div class="label"><span>অবশিষ্ট ব্যালেন্স</span><span id="icon_balance">🔒</span></div>
       <div class="val blue" id="balanceAmountDisplay">••••••</div>
     </div>
-    <div class="stat-box">
-      <div class="label"><span>পাওনা (টাকা পাব)</span></div>
-      <div class="val green">৳ <span id="totalReceivable">0</span></div>
+
+    <!-- ৪. পাওনা (টাকা পাব) (পিন সুরক্ষিত) -->
+    <div class="stat-box lockable" data-card-lock="receivable">
+      <div class="label"><span>পাওনা (টাকা পাব)</span><span id="icon_receivable">🔒</span></div>
+      <div class="val green" id="totalReceivableDisplay">••••••</div>
     </div>
+
+    <!-- ৫. দেনা (টাকা পাবে) (সবসময় ওপেন) -->
     <div class="stat-box">
       <div class="label"><span>দেনা (টাকা পাবে)</span></div>
       <div class="val red">৳ <span id="totalPayable">0</span></div>
     </div>
-    <div class="stat-box wallet-box" id="walletCard">
-      <div class="label"><span>বিকাশ/নগদ/রকেট ব্যালেন্স</span><span>▼</span></div>
+
+    <!-- ৬. বিকাশ/নগদ/রকেট ব্যালেন্স (পিন সুরক্ষিত + ড্রপডাউন) -->
+    <div class="stat-box wallet-box lockable" id="walletCard" data-card-lock="wallet">
+      <div class="label"><span>বিকাশ/নগদ/রকেট ব্যালেন্স</span><span id="icon_wallet">🔒</span></div>
       <div class="val purple" id="walletTotalDisplay">••••••</div>
       <div class="wallet-panel" id="walletPanel">
         <div class="wallet-row"><span class="pink">বিকাশ:</span><span id="w_bkash">••••</span></div>
@@ -502,11 +578,11 @@
     </div>
   </div>
 
-  <!-- ৩টি ট্যাব: দৈনিক খরচ, ধার ও পাওনা, উত্তোলন -->
+  <!-- ৩টি ট্যাব: দৈনিক খরচ, ধার ও পাওনা, বিকাশ/নগদ/রকেট/ব্যাংক -->
   <div class="tabs">
     <button class="tab-btn active" data-tab="expenseTab" type="button">দৈনিক খরচ যোগ</button>
     <button class="tab-btn" data-tab="loanTab" type="button">ধার ও পাওনা</button>
-    <button class="tab-btn" data-tab="withdrawTab" type="button">বিকাশ/নগদ/ব্যাংক</button>
+    <button class="tab-btn" data-tab="withdrawTab" type="button">বিকাশ/নগদ/রকেট</button>
   </div>
 
   <!-- ১. দৈনিক খরচ ফর্ম ও তালিকা -->
@@ -554,26 +630,33 @@
     </div>
   </div>
 
-  <!-- ৩. বিকাশ / নগদ / ব্যাংক থেকে উত্তোলন ফর্ম ও তালিকা -->
+  <!-- ৩. বিকাশ / নগদ / রকেট / ব্যাংক জমা ও উত্তোলন -->
   <div id="withdrawTab" style="display:none;">
     <div class="card">
-      <h2>বিকাশ / নগদ / ব্যাংক থেকে উত্তোলন</h2>
-      <div class="sub">মোট উত্তোলিত টাকা: <strong class="purple">৳ <span id="totalWithdrawn">0</span></strong></div>
-      <select id="withdrawSource" class="form-control">
-        <option value="bkash">বিকাশ থেকে উত্তোলন</option>
-        <option value="nagad">নগদ থেকে উত্তোলন</option>
-        <option value="rocket">রকেট থেকে উত্তোলন</option>
-        <option value="bank">ব্যাংক থেকে উত্তোলন</option>
+      <h2>বিকাশ / নগদ / রকেট / ব্যাংক লেনদেন</h2>
+      <div class="sub">
+        মোট জমা: <strong class="green">৳ <span id="totalDeposited">0</span></strong> •
+        মোট উত্তোলন: <strong class="purple">৳ <span id="totalWithdrawn">0</span></strong>
+      </div>
+      <select id="walletActionType" class="form-control">
+        <option value="deposit">টাকা জমা / এড করুন (যেমন: সেলারি / আয়)</option>
+        <option value="withdraw">টাকা উত্তোলন / খরচ করুন</option>
       </select>
-      <input type="number" id="withdrawAmount" placeholder="উত্তোলনের পরিমাণ (৳)" />
-      <input type="text" id="withdrawTo" placeholder="উত্তোলন করে কাকে দিয়েছি (যেমন: বাসায় / রহিম ভাই / নিজের কাছে)" />
-      <input type="text" id="withdrawPurpose" placeholder="কী বাবদ খরচ করেছি (যেমন: বাজার, বিল, চিকিৎসা)" />
+      <select id="withdrawSource" class="form-control">
+        <option value="bkash">বিকাশ (bKash)</option>
+        <option value="nagad">নগদ (Nagad)</option>
+        <option value="rocket">রকেট (Rocket)</option>
+        <option value="bank">ব্যাংক (Bank)</option>
+      </select>
+      <input type="number" id="withdrawAmount" placeholder="টাকার পরিমাণ (৳)" />
+      <input type="text" id="withdrawTo" placeholder="কার কাছ থেকে পেলাম / কাকে দিয়েছি (যেমন: অফিস / বাসায়)" />
+      <input type="text" id="withdrawPurpose" placeholder="কী বাবদ (যেমন: সেলারি, বোনাস, বাজার, বিল)" />
       <input type="date" id="withdrawDate" />
-      <button class="btn-purple" id="addWithdrawBtn" type="button">উত্তোলন হিসাব যোগ করুন</button>
+      <button class="btn-purple" id="addWithdrawBtn" type="button">হিসাব যোগ করুন</button>
     </div>
 
     <div class="card">
-      <h2>উত্তোলনের তালিকা</h2>
+      <h2>বিকাশ/নগদ/রকেট লেনদেনের তালিকা</h2>
       <ul class="list" id="withdrawList"></ul>
     </div>
   </div>
@@ -582,7 +665,7 @@
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
       <h3 id="pinModalTitle">পিন দিন</h3>
-      <p id="pinModalDesc">ব্যালেন্স দেখতে বা হিসাব পরিবর্তন করতে পিন দিন (ডিফল্ট: 1234)</p>
+      <p id="pinModalDesc">শুধুমাত্র নির্বাচিত অপশনটি দেখতে বা কাজ করতে পিন দিন (ডিফল্ট: 1234)</p>
       <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="পিন লিখুন" />
       <input type="password" id="newPinInput" inputmode="numeric" maxlength="8" placeholder="নতুন পিন লিখুন (৪-৮ সংখ্যা)" style="display:none;" />
       <div class="modal-actions">
@@ -646,8 +729,16 @@
       if (saved && typeof saved === "object" && saved.months) state = saved;
     } catch {}
 
-    let isUnlocked = false;
+    // প্রতিটি অপশনের আলাদা আনলক অবস্থা (যাতে যে অপশনে পিন দেবেন শুধু সেটাই দেখা যায়)
+    const unlockedScopes = {
+      income: false,
+      balance: false,
+      receivable: false,
+      wallet: false
+    };
+
     let pendingAction = null;
+    let pendingScope = null;
     let pinModalMode = "unlock"; // "unlock" | "change"
     let settlingLoanIndex = null;
 
@@ -668,8 +759,9 @@
       return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
     }
 
-    function openPinModal(mode, actionCallback = null) {
+    function openPinModal(mode, scope = null, actionCallback = null, labelText = "") {
       pinModalMode = mode;
+      pendingScope = scope;
       pendingAction = actionCallback;
       const modal = document.getElementById("pinModal");
       const title = document.getElementById("pinModalTitle");
@@ -686,8 +778,8 @@
         pinInput.placeholder = "বর্তমান পিন";
         newPinInput.style.display = "block";
       } else {
-        title.textContent = "পিন যাচাই করুন";
-        desc.textContent = "ব্যালেন্স দেখতে বা হিসাব পরিবর্তন করতে আপনার পিন দিন";
+        title.textContent = labelText ? `${labelText} — পিন দিন` : "পিন যাচাই করুন";
+        desc.textContent = "শুধুমাত্র এই অপশনটি দেখতে বা কাজ করতে পিন দিন (ডিফল্ট: 1234)";
         pinInput.placeholder = "পিন লিখুন";
         newPinInput.style.display = "none";
       }
@@ -699,14 +791,15 @@
     function closePinModal() {
       document.getElementById("pinModal").classList.remove("show");
       pendingAction = null;
+      pendingScope = null;
     }
 
-    function requirePin(callback) {
-      if (isUnlocked) {
+    function requirePinForAction(labelText, callback, scopeToUnlock = null) {
+      if (scopeToUnlock && unlockedScopes[scopeToUnlock]) {
         callback();
-      } else {
-        openPinModal("unlock", callback);
+        return;
       }
+      openPinModal("unlock", scopeToUnlock, callback, labelText);
     }
 
     document.getElementById("pinCancelBtn").addEventListener("click", closePinModal);
@@ -725,7 +818,6 @@
           return;
         }
         localStorage.setItem(PIN_KEY, nextPin);
-        isUnlocked = true;
         closePinModal();
         render();
         alert("পিন সফলভাবে পরিবর্তন হয়েছে!");
@@ -733,7 +825,9 @@
       }
 
       if (entered === currentPin) {
-        isUnlocked = true;
+        if (pendingScope && unlockedScopes.hasOwnProperty(pendingScope)) {
+          unlockedScopes[pendingScope] = true;
+        }
         const fn = pendingAction;
         closePinModal();
         render();
@@ -743,17 +837,26 @@
       }
     });
 
-    document.getElementById("toggleLockBtn").addEventListener("click", () => {
-      if (isUnlocked) {
-        isUnlocked = false;
-        render();
-      } else {
-        openPinModal("unlock");
-      }
+    document.getElementById("lockAllBtn").addEventListener("click", () => {
+      Object.keys(unlockedScopes).forEach((k) => { unlockedScopes[k] = false; });
+      document.getElementById("walletCard").classList.remove("open");
+      render();
     });
 
     document.getElementById("changePinBtn").addEventListener("click", () => {
       openPinModal("change");
+    });
+
+    // ব্যাকআপ ড্রপডাউন টগল
+    const backupDropdown = document.getElementById("backupDropdown");
+    document.getElementById("backupMenuBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      backupDropdown.classList.toggle("open");
+    });
+    document.addEventListener("click", (e) => {
+      if (!backupDropdown.contains(e.target)) {
+        backupDropdown.classList.remove("open");
+      }
     });
 
     function formatMonthName(ym) {
@@ -864,20 +967,13 @@
       const mData = getMonthData(ym);
       monthLabel.textContent = formatMonthName(ym);
 
-      // লক স্ট্যাটাস আপডেট
-      const lockIndicator = document.getElementById("lockIndicator");
-      const toggleLockBtn = document.getElementById("toggleLockBtn");
-      if (isUnlocked) {
-        lockIndicator.textContent = "🔓 আনলক করা আছে";
-        toggleLockBtn.textContent = "লক করুন";
-        toggleLockBtn.className = "pin-chip btn-danger";
-        document.getElementById("incomeInput").value = mData.income || "";
-      } else {
-        lockIndicator.textContent = "🔒 ব্যালেন্স ও এডিট লক করা আছে";
-        toggleLockBtn.textContent = "পিন দিয়ে খুলুন";
-        toggleLockBtn.className = "pin-chip btn-amber";
-        document.getElementById("incomeInput").value = "";
-      }
+      const anyUnlocked = Object.values(unlockedScopes).some(Boolean);
+      document.getElementById("lockAllBtn").style.display = anyUnlocked ? "inline-block" : "none";
+      document.getElementById("lockIndicator").textContent = anyUnlocked
+        ? "🔓 নির্বাচিত অপশন খোলা আছে"
+        : "🔒 ব্যালেন্স দেখতে ঘরে ক্লিক করে পিন দিন";
+
+      document.getElementById("incomeInput").value = unlockedScopes.income ? (mData.income || "") : "";
 
       let totalExp = 0;
       const expList = document.getElementById("expenseList");
@@ -909,7 +1005,7 @@
 
       let totalReceivable = 0;
       let totalPayable = 0;
-      const settledWalletLogs = [];
+      const walletLogs = [];
       const loanList = document.getElementById("loanList");
       loanList.innerHTML = "";
 
@@ -924,7 +1020,7 @@
             if (type === "owed") totalPayable += amt;
             else totalReceivable += amt;
           } else if (type === "due" && item.settledMethod) {
-            settledWalletLogs.push(`${item.person}: +৳${amt} (${METHOD_LABELS[item.settledMethod] || item.settledMethod})`);
+            walletLogs.push(`${item.person}: +৳${amt} (${METHOD_LABELS[item.settledMethod] || item.settledMethod})`);
           }
 
           const methodTag = item.settled && item.settledMethod
@@ -955,35 +1051,48 @@
       }
 
       let totalWithdrawn = 0;
+      let totalDeposited = 0;
       const withdrawList = document.getElementById("withdrawList");
       withdrawList.innerHTML = "";
 
       if (mData.withdrawals.length === 0) {
-        withdrawList.innerHTML = `<li class="item-meta">কোনো উত্তোলনের হিসাব নেই</li>`;
+        withdrawList.innerHTML = `<li class="item-meta">কোনো লেনদেনের হিসাব নেই</li>`;
       } else {
         mData.withdrawals.forEach((w, idx) => {
           const amt = Number(w.amount || 0);
-          totalWithdrawn += amt;
-          const srcName = METHOD_LABELS[w.source] || "উত্তোলন";
+          const isDeposit = w.action === "deposit";
+          if (isDeposit) {
+            totalDeposited += amt;
+            if (w.source === "bkash" || w.source === "nagad" || w.source === "rocket") {
+              walletLogs.push(`${w.purpose || "জমা"}: +৳${amt} (${METHOD_LABELS[w.source]})`);
+            }
+          } else {
+            totalWithdrawn += amt;
+          }
+
+          const srcName = METHOD_LABELS[w.source] || "ওয়ালেট";
           const badgeCls = w.source === "bkash"
             ? "badge-bkash"
             : (w.source === "nagad" ? "badge-nagad" : (w.source === "rocket" ? "badge-rocket" : "badge-bank"));
+          const typeBadge = isDeposit
+            ? `<span class="badge badge-in">জমা</span>`
+            : `<span class="badge badge-out">উত্তোলন</span>`;
 
           const details = [];
-          if (w.givenTo) details.push(`কাকে দিয়েছি: ${w.givenTo}`);
-          if (w.purpose) details.push(`খরচের খাত: ${w.purpose}`);
+          if (w.givenTo) details.push(isDeposit ? `উৎস/ব্যক্তি: ${w.givenTo}` : `কাকে দিয়েছি: ${w.givenTo}`);
+          if (w.purpose) details.push(`বাবদ: ${w.purpose}`);
 
           const li = document.createElement("li");
           li.innerHTML = `
             <div>
               <div class="item-title">
-                <span class="badge ${badgeCls}">${srcName}</span>
-                ${w.givenTo ? w.givenTo : (w.purpose || "উত্তোলন")}
+                ${typeBadge}<span class="badge ${badgeCls}">${srcName}</span>
+                ${w.purpose || w.givenTo || (isDeposit ? "টাকা জমা" : "উত্তোলন")}
               </div>
               <div class="item-meta">${details.join(" • ")}${details.length && w.date ? " • " : ""}${w.date || ""}</div>
             </div>
             <div class="mini-actions">
-              <strong class="purple">৳ ${amt}</strong>
+              <strong class="${isDeposit ? "green" : "purple"}">${isDeposit ? "+" : "-"}৳ ${amt}</strong>
               <button class="btn-xs btn-danger" data-del-withdraw="${idx}" type="button">মুছুন</button>
             </div>
           `;
@@ -996,36 +1105,65 @@
       const wallets = mData.wallets || { bkash: 0, nagad: 0, rocket: 0 };
       const walletTotal = Number(wallets.bkash || 0) + Number(wallets.nagad || 0) + Number(wallets.rocket || 0);
 
+      // সবসময় ওপেন ২টি ঘর: দৈনিক খরচ ও দেনা (টাকা পাবে)
       document.getElementById("totalExpense").textContent = totalExp;
-      document.getElementById("totalReceivable").textContent = totalReceivable;
       document.getElementById("totalPayable").textContent = totalPayable;
       document.getElementById("totalWithdrawn").textContent = totalWithdrawn;
+      document.getElementById("totalDeposited").textContent = totalDeposited;
 
-      // পিন দিলে মেইন ব্যালেন্স, অবশিষ্ট ব্যালেন্স ও বিকাশ/নগদ/রকেট ব্যালেন্স দেখাবে
-      if (isUnlocked) {
-        document.getElementById("totalIncomeDisplay").textContent = `৳ ${income}`;
-        document.getElementById("balanceAmountDisplay").textContent = `৳ ${balance}`;
+      // ১. মোট মাসিক আয় (আলাদা পিন লক)
+      document.getElementById("totalIncomeDisplay").textContent = unlockedScopes.income ? `৳ ${income}` : "••••••";
+      document.getElementById("icon_income").textContent = unlockedScopes.income ? "🔓" : "🔒";
+
+      // ২. অবশিষ্ট ব্যালেন্স (আলাদা পিন লক)
+      document.getElementById("balanceAmountDisplay").textContent = unlockedScopes.balance ? `৳ ${balance}` : "••••••";
+      document.getElementById("icon_balance").textContent = unlockedScopes.balance ? "🔓" : "🔒";
+
+      // ৩. পাওনা (টাকা পাব) (আলাদা পিন লক)
+      document.getElementById("totalReceivableDisplay").textContent = unlockedScopes.receivable ? `৳ ${totalReceivable}` : "••••••";
+      document.getElementById("icon_receivable").textContent = unlockedScopes.receivable ? "🔓" : "🔒";
+
+      // ৪. বিকাশ/নগদ/রকেট ব্যালেন্স (আলাদা পিন লক + ড্রপডাউন)
+      if (unlockedScopes.wallet) {
         document.getElementById("walletTotalDisplay").textContent = `৳ ${walletTotal}`;
+        document.getElementById("icon_wallet").textContent = "▼";
         document.getElementById("w_bkash").textContent = `৳ ${wallets.bkash || 0}`;
         document.getElementById("w_nagad").textContent = `৳ ${wallets.nagad || 0}`;
         document.getElementById("w_rocket").textContent = `৳ ${wallets.rocket || 0}`;
-        document.getElementById("walletHistory").innerHTML = settledWalletLogs.length
-          ? `জমা হয়েছে: ${settledWalletLogs.join(", ")}`
-          : "পাওনা নিষ্পত্তি করলে এখানে ব্যালেন্স যোগ হবে";
+        document.getElementById("walletHistory").innerHTML = walletLogs.length
+          ? `সর্বশেষ জমা: ${walletLogs.slice(0, 4).join(", ")}`
+          : "টাকা এড বা পাওনা নিষ্পত্তি করলে ব্যালেন্স বাড়বে";
       } else {
-        document.getElementById("totalIncomeDisplay").textContent = "••••••";
-        document.getElementById("balanceAmountDisplay").textContent = "••••••";
         document.getElementById("walletTotalDisplay").textContent = "••••••";
+        document.getElementById("icon_wallet").textContent = "🔒";
         document.getElementById("w_bkash").textContent = "••••";
         document.getElementById("w_nagad").textContent = "••••";
         document.getElementById("w_rocket").textContent = "••••";
-        document.getElementById("walletHistory").textContent = "ব্যালেন্স দেখতে উপরে পিন দিয়ে আনলক করুন";
+        document.getElementById("walletHistory").textContent = "";
       }
     }
 
-    // বিকাশ/নগদ/রকেট ব্যালেন্স ড্রপডাউন টগল
-    document.getElementById("walletCard").addEventListener("click", () => {
-      document.getElementById("walletCard").classList.toggle("open");
+    // ৪টি পিন-সুরক্ষিত ঘরে ক্লিক করলে শুধু ওই ঘরের পিন চাইবে
+    document.querySelectorAll("[data-card-lock]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const scope = card.dataset.cardLock;
+        const names = {
+          income: "মোট মাসিক আয়",
+          balance: "অবশিষ্ট ব্যালেন্স",
+          receivable: "পাওনা (টাকা পাব)",
+          wallet: "বিকাশ/নগদ/রকেট ব্যালেন্স"
+        };
+
+        if (!unlockedScopes[scope]) {
+          openPinModal("unlock", scope, () => {
+            if (scope === "wallet") {
+              document.getElementById("walletCard").classList.add("open");
+            }
+          }, names[scope]);
+        } else if (scope === "wallet") {
+          document.getElementById("walletCard").classList.toggle("open");
+        }
+      });
     });
 
     // খাতভিত্তিক ড্রপডাউন টগল
@@ -1038,14 +1176,14 @@
 
     monthSelect.addEventListener("change", render);
 
-    // মাসিক আয় সেভ (পিন সুরক্ষিত)
+    // মাসিক আয় সেভ (পিন সুরক্ষিত — শুধু আয় অপশন খুলবে)
     document.getElementById("saveIncomeBtn").addEventListener("click", () => {
-      requirePin(async () => {
+      requirePinForAction("মাসিক আয় সংরক্ষণ", async () => {
         const val = Number(document.getElementById("incomeInput").value || 0);
         getMonthData(monthSelect.value).income = val;
         await persist();
         render();
-      });
+      }, "income");
     });
 
     // নতুন খরচ যোগ (পিন সুরক্ষিত)
@@ -1056,7 +1194,7 @@
       const date = document.getElementById("expDate").value || todayStr;
       if (!amount || amount <= 0) return;
 
-      requirePin(async () => {
+      requirePinForAction("নতুন খরচ যোগ", async () => {
         getMonthData(monthSelect.value).expenses.unshift({ category, note, amount, date });
         document.getElementById("expNote").value = "";
         document.getElementById("expAmount").value = "";
@@ -1070,7 +1208,7 @@
       const btn = e.target.closest("[data-del-exp]");
       if (!btn) return;
       const idx = Number(btn.dataset.delExp);
-      requirePin(async () => {
+      requirePinForAction("খরচ মুছা", async () => {
         getMonthData(monthSelect.value).expenses.splice(idx, 1);
         await persist();
         render();
@@ -1086,7 +1224,7 @@
       const date = document.getElementById("loanDate").value || todayStr;
       if (!person || !amount || amount <= 0) return;
 
-      requirePin(async () => {
+      requirePinForAction("পাওনা/দেনা যোগ", async () => {
         getMonthData(monthSelect.value).loans.unshift({ type, person, amount, note, date, settled: false });
         document.getElementById("loanPerson").value = "";
         document.getElementById("loanAmount").value = "";
@@ -1104,13 +1242,12 @@
 
       if (toggleBtn) {
         const idx = Number(toggleBtn.dataset.toggleLoan);
-        requirePin(async () => {
+        requirePinForAction("হিসাব নিষ্পত্তি", async () => {
           const item = mData.loans[idx];
           const type = normalizeLoanType(item.type);
 
           if (!item.settled) {
             if (type === "due") {
-              // পাওনা নিষ্পত্তির জন্য মাধ্যম নির্বাচন মডাল খুলবে
               settlingLoanIndex = idx;
               document.getElementById("settleModalDesc").textContent =
                 `${item.person}-এর কাছ থেকে পাওনা ৳${item.amount} কিসের মাধ্যমে পেয়েছেন?`;
@@ -1121,7 +1258,6 @@
               render();
             }
           } else {
-            // আবার "বাকি" করলে আগে যোগ হওয়া ওয়ালেট ব্যালেন্স থেকে বিয়োগ হবে
             if (type === "due" && item.settledMethod && mData.wallets[item.settledMethod] !== undefined) {
               mData.wallets[item.settledMethod] = Math.max(
                 0,
@@ -1136,7 +1272,7 @@
         });
       } else if (delBtn) {
         const idx = Number(delBtn.dataset.delLoan);
-        requirePin(async () => {
+        requirePinForAction("হিসাব মুছা", async () => {
           const item = mData.loans[idx];
           if (item && item.settled && normalizeLoanType(item.type) === "due" && item.settledMethod) {
             mData.wallets[item.settledMethod] = Math.max(
@@ -1175,8 +1311,9 @@
       render();
     });
 
-    // উত্তোলন যোগ (পিন সুরক্ষিত)
+    // বিকাশ/নগদ/রকেট/ব্যাংক জমা বা উত্তোলন যোগ (পিন সুরক্ষিত)
     document.getElementById("addWithdrawBtn").addEventListener("click", () => {
+      const action = document.getElementById("walletActionType").value; // "deposit" | "withdraw"
       const source = document.getElementById("withdrawSource").value;
       const amount = Number(document.getElementById("withdrawAmount").value);
       const givenTo = document.getElementById("withdrawTo").value.trim();
@@ -1184,30 +1321,41 @@
       const date = document.getElementById("withdrawDate").value || todayStr;
       if (!amount || amount <= 0) return;
 
-      requirePin(async () => {
+      const label = action === "deposit" ? "ওয়ালেটে টাকা জমা" : "টাকা উত্তোলন";
+      requirePinForAction(label, async () => {
         const mData = getMonthData(monthSelect.value);
-        mData.withdrawals.unshift({ source, amount, givenTo, purpose, date });
+        mData.withdrawals.unshift({ action, source, amount, givenTo, purpose, date });
+
         if (mData.wallets[source] !== undefined) {
-          mData.wallets[source] = Math.max(0, Number(mData.wallets[source] || 0) - amount);
+          if (action === "deposit") {
+            mData.wallets[source] = Number(mData.wallets[source] || 0) + amount;
+          } else {
+            mData.wallets[source] = Math.max(0, Number(mData.wallets[source] || 0) - amount);
+          }
         }
+
         document.getElementById("withdrawAmount").value = "";
         document.getElementById("withdrawTo").value = "";
         document.getElementById("withdrawPurpose").value = "";
         await persist();
         render();
-      });
+      }, "wallet");
     });
 
-    // উত্তোলন মুছা (পিন সুরক্ষিত)
+    // বিকাশ/নগদ/রকেট লেনদেন মুছা (পিন সুরক্ষিত)
     document.getElementById("withdrawList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-del-withdraw]");
       if (!btn) return;
       const idx = Number(btn.dataset.delWithdraw);
-      requirePin(async () => {
+      requirePinForAction("লেনদেন মুছা", async () => {
         const mData = getMonthData(monthSelect.value);
         const w = mData.withdrawals[idx];
         if (w && mData.wallets[w.source] !== undefined) {
-          mData.wallets[w.source] = Number(mData.wallets[w.source] || 0) + Number(w.amount || 0);
+          if (w.action === "deposit") {
+            mData.wallets[w.source] = Math.max(0, Number(mData.wallets[w.source] || 0) - Number(w.amount || 0));
+          } else {
+            mData.wallets[w.source] = Number(mData.wallets[w.source] || 0) + Number(w.amount || 0);
+          }
         }
         mData.withdrawals.splice(idx, 1);
         await persist();
@@ -1228,6 +1376,7 @@
     });
 
     document.getElementById("backupBtn").addEventListener("click", () => {
+      backupDropdown.classList.remove("open");
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -1236,7 +1385,8 @@
     });
 
     document.getElementById("restoreBtn").addEventListener("click", () => {
-      requirePin(() => document.getElementById("restoreFile").click());
+      backupDropdown.classList.remove("open");
+      requirePinForAction("JSON রিস্টোর", () => document.getElementById("restoreFile").click());
     });
 
     document.getElementById("restoreFile").addEventListener("change", (e) => {
@@ -1261,6 +1411,7 @@
     });
 
     document.getElementById("csvBtn").addEventListener("click", () => {
+      backupDropdown.classList.remove("open");
       const ym = monthSelect.value;
       const mData = getMonthData(ym);
       let csv = "ধরন,খাত/ব্যক্তি,বিবরণ,টাকা,তারিখ\n";
@@ -1275,8 +1426,9 @@
       });
       mData.withdrawals.forEach((w) => {
         const src = METHOD_LABELS[w.source] || w.source;
-        const info = [w.givenTo ? `কাকে: ${w.givenTo}` : "", w.purpose ? `বাবদ: ${w.purpose}` : ""].filter(Boolean).join(" | ");
-        csv += `উত্তোলন (${src}),"${(w.givenTo || "").replace(/"/g, '""')}","${info.replace(/"/g, '""')}",${w.amount},${w.date}\n`;
+        const kind = w.action === "deposit" ? "জমা" : "উত্তোলন";
+        const info = [w.givenTo ? `ব্যক্তি/উৎস: ${w.givenTo}` : "", w.purpose ? `বাবদ: ${w.purpose}` : ""].filter(Boolean).join(" | ");
+        csv += `${kind} (${src}),"${(w.givenTo || "").replace(/"/g, '""')}","${info.replace(/"/g, '""')}",${w.amount},${w.date}\n`;
       });
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -1286,7 +1438,8 @@
     });
 
     document.getElementById("clearMonthBtn").addEventListener("click", () => {
-      requirePin(async () => {
+      backupDropdown.classList.remove("open");
+      requirePinForAction("মাসের হিসাব মুছা", async () => {
         if (!confirm("এই মাসের সব হিসাব মুছে ফেলতে চান?")) return;
         state.months[monthSelect.value] = {
           income: 0,
