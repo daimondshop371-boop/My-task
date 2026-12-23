@@ -29,78 +29,194 @@
       padding: 14px 14px 40px;
       line-height: 1.5;
     }
+
+    /* ছবির মতো গ্লোয়িং হেডার */
     .header {
-      background: linear-gradient(135deg, #065f46, #047857);
-      padding: 18px;
-      border-radius: 16px;
+      position: relative;
+      background:
+        radial-gradient(circle at 86% 24%, rgba(163, 230, 53, 0.35), transparent 36%),
+        radial-gradient(circle at 18% 12%, rgba(74, 222, 128, 0.25), transparent 45%),
+        linear-gradient(145deg, #047857 0%, #059669 48%, #022c22 100%);
+      padding: 18px 16px 16px;
+      border-radius: 22px;
+      border: 2px solid #4ade80;
+      box-shadow:
+        0 0 22px rgba(34, 197, 94, 0.38),
+        inset 0 0 18px rgba(187, 247, 208, 0.22);
       margin-bottom: 14px;
+      overflow: visible;
     }
-    .header h1 { font-size: 22px; margin-bottom: 8px; }
-    .owner-box {
-      display: inline-block;
-      background: #022c22;
-      color: #6ee7b7;
-      border: 1px solid #10b981;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left {
+      flex: 1;
+      min-width: 0;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 21px;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
       margin-bottom: 10px;
     }
-    .header p { font-size: 13px; color: #d1fae5; margin-bottom: 12px; }
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
+    .brand-title svg {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      fill: #ffffff;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
     }
-    .toolbar select, .toolbar > button, .backup-trigger {
-      padding: 8px 12px;
-      border-radius: 10px;
-      border: none;
-      font-size: 13px;
+    .owner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(2, 44, 34, 0.9);
+      color: #ecfdf5;
+      border: 1.5px solid #22c55e;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.22), 0 4px 12px rgba(0,0,0,0.3);
+      margin-bottom: 10px;
+      max-width: 100%;
+    }
+    .owner-pill svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      fill: #d1fae5;
+    }
+    .subtitle-line {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
       font-weight: 600;
+      color: #d1fae5;
+      margin-bottom: 12px;
+    }
+    .subtitle-line svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      fill: #a7f3d0;
+    }
+
+    /* প্রোফাইল ছবি + শিল্ড */
+    .avatar-wrap {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
       cursor: pointer;
     }
-    .toolbar select { background: #064e3b; color: #fff; border: 1px solid #34d399; }
-    .btn-amber { background: var(--amber); color: #111; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    .btn-dark { background: #1f2937; color: #fff; border: 1px solid #374151 !important; }
-    .btn-danger { background: var(--red); color: #fff; }
+    .avatar-ring {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      padding: 3.5px;
+      background: linear-gradient(135deg, #fde047, #f59e0b, #fef08a);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.55), 0 6px 16px rgba(0,0,0,0.45);
+      overflow: hidden;
+    }
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: #064e3b;
+    }
+    .avatar-shield {
+      position: absolute;
+      right: -2px;
+      bottom: -2px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: #16a34a;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    }
+    .avatar-shield svg {
+      width: 16px;
+      height: 16px;
+      fill: #ffffff;
+    }
+    .avatar-edit-hint {
+      text-align: center;
+      font-size: 10px;
+      color: #dcfce7;
+      margin-top: 4px;
+      opacity: 0.9;
+    }
 
-    /* ব্যাকআপ ও পিন ড্রপডাউন */
+    /* টুলবার: December 2026 | ব্যাকআপ | পিন */
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 0.85fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .toolbar select,
+    .header-pill-btn {
+      width: 100%;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .toolbar select {
+      background: rgba(2, 44, 34, 0.92);
+      color: #ecfdf5;
+      border: 1.5px solid #22c55e;
+      text-align: center;
+    }
+    .btn-backup {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      color: #ffffff;
+      border: 1.5px solid #fde68a;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.35);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
+    }
+    .btn-pin {
+      background: rgba(2, 44, 34, 0.92);
+      color: #ecfdf5;
+      border: 1.5px solid #22c55e;
+    }
+    .btn-amber { background: var(--amber); color: #111; border: none; }
+    .btn-blue { background: var(--blue); color: #fff; border: none; }
+    .btn-dark { background: #1f2937; color: #fff; border: 1px solid #374151 !important; }
+    .btn-danger { background: var(--red); color: #fff; border: none; }
+
+    /* ড্রপডাউন */
     .dropdown-wrap {
       position: relative;
-      display: inline-block;
-    }
-    .backup-trigger {
-      background: var(--amber);
-      color: #111827;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pin-trigger {
-      background: #1f2937;
-      color: #fef3c7;
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
+      display: block;
     }
     .dropdown-menu {
       position: absolute;
       top: calc(100% + 6px);
       left: 0;
-      min-width: 175px;
+      min-width: 178px;
       background: #181b23;
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -108,8 +224,8 @@
       display: none;
       flex-direction: column;
       gap: 4px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-      z-index: 60;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      z-index: 80;
     }
     .dropdown-wrap.right .dropdown-menu {
       left: auto;
@@ -137,17 +253,21 @@
       color: #f87171;
     }
 
-    .pin-bar {
-      margin-top: 10px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      border-radius: 10px;
-      padding: 7px 12px;
+    /* নিচের ফায়ার স্ট্যাটাস বার */
+    .status-pill {
+      margin-top: 14px;
+      background: rgba(2, 44, 34, 0.92);
+      border: 1.5px solid #22c55e;
+      border-radius: 999px;
+      padding: 9px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      font-size: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #ecfdf5;
+      box-shadow: inset 0 0 14px rgba(34, 197, 94, 0.22);
     }
 
     .card {
@@ -166,23 +286,14 @@
       border-radius: 14px;
       margin-bottom: 12px;
     }
-    .income-card h2 {
-      font-size: 15px;
-      margin-bottom: 2px;
-    }
-    .income-card .sub {
-      font-size: 11px;
-      margin-bottom: 8px;
-    }
+    .income-card h2 { font-size: 15px; margin-bottom: 2px; }
+    .income-card .sub { font-size: 11px; margin-bottom: 8px; }
     .income-row {
       display: flex;
       gap: 8px;
       align-items: stretch;
     }
-    .income-lock-wrap {
-      flex: 1;
-      margin-bottom: 0;
-    }
+    .income-lock-wrap { flex: 1; margin-bottom: 0; }
     .income-masked-box {
       width: 100%;
       height: 40px;
@@ -258,7 +369,6 @@
       cursor: pointer;
     }
 
-    /* ৬টি সামারি বক্স */
     .summary-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -271,13 +381,8 @@
       border-radius: 14px;
       padding: 14px;
     }
-    .stat-box.lockable {
-      cursor: pointer;
-      transition: border-color 0.2s;
-    }
-    .stat-box.lockable:hover {
-      border-color: #34d399;
-    }
+    .stat-box.lockable { cursor: pointer; transition: border-color 0.2s; }
+    .stat-box.lockable:hover { border-color: #34d399; }
     .stat-box .label {
       font-size: 12px;
       color: var(--muted);
@@ -294,9 +399,7 @@
     .purple { color: #a78bfa; }
     .pink { color: #f472b6; }
 
-    .wallet-box {
-      border-color: rgba(167, 139, 250, 0.45);
-    }
+    .wallet-box { border-color: rgba(167, 139, 250, 0.45); }
     .wallet-box:hover { border-color: #a78bfa; }
     .wallet-panel {
       display: none;
@@ -320,11 +423,7 @@
       font-size: 11px;
     }
 
-    .cat-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+    .cat-list { display: flex; flex-direction: column; gap: 8px; }
     .cat-dropdown {
       background: var(--input);
       border: 1px solid var(--border);
@@ -345,28 +444,11 @@
       cursor: pointer;
       text-align: left;
     }
-    .cat-trigger-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .cat-arrow {
-      font-size: 12px;
-      color: var(--muted);
-      transition: transform 0.2s ease;
-    }
-    .cat-dropdown.open .cat-arrow {
-      transform: rotate(180deg);
-      color: #34d399;
-    }
-    .cat-panel {
-      display: none;
-      padding: 0 14px 12px;
-      border-top: 1px dashed var(--border);
-    }
-    .cat-dropdown.open .cat-panel {
-      display: block;
-    }
+    .cat-trigger-right { display: flex; align-items: center; gap: 10px; }
+    .cat-arrow { font-size: 12px; color: var(--muted); transition: transform 0.2s ease; }
+    .cat-dropdown.open .cat-arrow { transform: rotate(180deg); color: #34d399; }
+    .cat-panel { display: none; padding: 0 14px 12px; border-top: 1px dashed var(--border); }
+    .cat-dropdown.open .cat-panel { display: block; }
     .cat-detail-item {
       display: flex;
       justify-content: space-between;
@@ -376,26 +458,11 @@
       border-bottom: 1px solid rgba(255,255,255,0.06);
       font-size: 13px;
     }
-    .cat-detail-item:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-    .cat-detail-meta {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-    .cat-empty {
-      padding: 10px 0 2px;
-      font-size: 12px;
-      color: var(--muted);
-    }
+    .cat-detail-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .cat-detail-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .cat-empty { padding: 10px 0 2px; font-size: 12px; color: var(--muted); }
 
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
     .tab-btn {
       flex: 1;
       padding: 10px 6px;
@@ -408,11 +475,7 @@
       cursor: pointer;
       text-align: center;
     }
-    .tab-btn.active {
-      background: var(--green);
-      color: #fff;
-      border-color: var(--green);
-    }
+    .tab-btn.active { background: var(--green); color: #fff; border-color: var(--green); }
 
     .list { list-style: none; }
     .list li {
@@ -442,27 +505,12 @@
     .badge-nagad { background: rgba(249, 115, 22, 0.22); color: #fb923c; }
     .badge-rocket { background: rgba(139, 92, 246, 0.25); color: #c4b5fd; }
     .badge-bank { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
-    .badge-cash { background: rgba(156, 163, 175, 0.22); color: #e5e7eb; }
     .badge-in { background: rgba(16, 185, 129, 0.22); color: #34d399; }
     .badge-out { background: rgba(239, 68, 68, 0.22); color: #f87171; }
 
     .mini-actions { display: flex; gap: 6px; align-items: center; }
-    .btn-xs {
-      padding: 5px 8px;
-      border-radius: 7px;
-      border: none;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .status-bar {
-      text-align: center;
-      font-size: 12px;
-      color: #d1fae5;
-      margin-top: 10px;
-    }
+    .btn-xs { padding: 5px 8px; border-radius: 7px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    /* মডাল */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -484,33 +532,54 @@
     }
     .modal-box h3 { font-size: 17px; margin-bottom: 6px; }
     .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 6px;
-    }
-    .modal-actions button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 10px;
-      border: none;
-      font-weight: 700;
-      cursor: pointer;
-    }
+    .modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+    .modal-actions button { flex: 1; padding: 10px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
 
+  <!-- ছবির মতো গ্লোয়িং হেডার -->
   <div class="header">
-    <h1>আমার হিসাব খাতা</h1>
-    <div class="owner-box">এপসের মালিক - মোঃ বেলাল মাহমুদ</div>
-    <p>মাসিক আয়, ব্যায়ের, হিসাব</p>
+    <div class="header-top">
+      <div class="header-left">
+        <div class="brand-title">
+          <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3l9-8z"/></svg>
+          <span>আমার হিসাব খাতা</span>
+        </div>
+
+        <div class="owner-pill">
+          <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <span>এপসের মালিক - মোঃ বেলাল মাহমুদ</span>
+        </div>
+
+        <div class="subtitle-line">
+          <svg viewBox="0 0 24 24"><path d="M4 18h3v-6H4v6zm6 0h3V9h-3v9zm6 0h3V4h-3v14z"/></svg>
+          <span>মাসিক আয়, ব্যয়ের, হিসাব</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="avatar-wrap" id="avatarWrap" title="ছবি পরিবর্তন করতে ক্লিক করুন">
+          <div class="avatar-ring">
+            <img id="ownerAvatarImg" class="avatar-img" alt="মালিকের ছবি" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%23065f46'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%23a7f3d0'/%3E%3Cpath d='M22 112c4-22 22-34 38-34s34 12 38 34' fill='%23a7f3d0'/%3E%3C/svg%3E" />
+          </div>
+          <div class="avatar-shield">
+            <svg viewBox="0 0 24 24"><path d="M9 16.2l-3.5-3.5-1.4 1.4L9 19 20.3 7.7l-1.4-1.4z"/></svg>
+          </div>
+        </div>
+        <div class="avatar-edit-hint" id="avatarEditBtn" style="cursor:pointer;">ছবি বদলান</div>
+        <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
+      </div>
+    </div>
+
     <div class="toolbar">
       <select id="monthSelect"></select>
 
-      <!-- ব্যাকআপ ড্রপডাউন -->
       <div class="dropdown-wrap" id="backupDropdown">
-        <button class="backup-trigger" id="backupMenuBtn" type="button">ব্যাকআপ <span>▼</span></button>
+        <button class="header-pill-btn btn-backup" id="backupMenuBtn" type="button">
+          <span>☁</span>
+          <span>ব্যাকআপ ▾</span>
+        </button>
         <div class="dropdown-menu">
           <button id="backupBtn" type="button">JSON ব্যাকআপ</button>
           <button id="restoreBtn" type="button">JSON রিস্টোর</button>
@@ -519,25 +588,27 @@
         </div>
       </div>
 
-      <input type="file" id="restoreFile" accept=".json" style="display:none" />
-    </div>
-
-    <!-- পিন সিকিউরিটি বার (ড্রপডাউনসহ) -->
-    <div class="pin-bar">
-      <span id="lockIndicator">🔒 ৪টি ব্যালেন্স ঘর পিন সুরক্ষিত</span>
       <div class="dropdown-wrap right" id="pinDropdown">
-        <button class="pin-trigger" id="pinMenuBtn" type="button">পিন <span>▼</span></button>
+        <button class="header-pill-btn btn-pin" id="pinMenuBtn" type="button">
+          <span id="headerLockIcon">🔒</span>
+          <span>পিন ▾</span>
+        </button>
         <div class="dropdown-menu">
           <button id="lockAllBtn" type="button">সব লক করুন</button>
           <button id="changePinBtn" type="button">পিন পরিবর্তন</button>
         </div>
       </div>
+
+      <input type="file" id="restoreFile" accept=".json" style="display:none" />
     </div>
 
-    <div class="status-bar" id="syncStatus">ডাটা আপনার ফোনে স্থায়ীভাবে সংরক্ষিত হচ্ছে</div>
+    <div class="status-pill">
+      <span>🔥</span>
+      <span id="syncStatus">ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত</span>
+    </div>
   </div>
 
-  <!-- মাসিক আয় (কম্প্যাক্ট + শুধু লক চিহ্ন) -->
+  <!-- মাসিক আয় -->
   <div class="card income-card">
     <h2>মাসিক আয় (<span id="monthLabel"></span>)</h2>
     <div class="sub">এই মাসের মোট বেতন বা অন্যান্য আয়</div>
@@ -550,7 +621,7 @@
     </div>
   </div>
 
-  <!-- সারসংক্ষেপ (৬টি ঘর: ২টি ওপেন, ৪টি আলাদা পিন-লক) -->
+  <!-- সারসংক্ষেপ -->
   <div class="summary-grid">
     <div class="stat-box lockable" data-card-lock="income">
       <div class="label"><span>মোট মাসিক আয়</span><span id="icon_income">🔒</span></div>
@@ -589,7 +660,7 @@
     </div>
   </div>
 
-  <!-- খাতভিত্তিক মোট খরচ (ড্রপডাউনসহ) -->
+  <!-- খাতভিত্তিক মোট খরচ -->
   <div class="card">
     <h2>খাতভিত্তিক মোট খরচ</h2>
     <div class="sub">যেকোনো খাতে ক্লিক করে তারিখ, নম্বর ও টাকার বিস্তারিত দেখুন</div>
@@ -651,7 +722,6 @@
     <button class="tab-btn" data-tab="withdrawTab" type="button">বিকাশ/নগদ/রকেট</button>
   </div>
 
-  <!-- ১. দৈনিক খরচ -->
   <div id="expenseTab">
     <div class="card">
       <h2>নতুন খরচ লিখুন</h2>
@@ -675,7 +745,6 @@
     </div>
   </div>
 
-  <!-- ২. ধার ও পাওনা -->
   <div id="loanTab" style="display:none;">
     <div class="card">
       <h2>ধার ও পাওনার হিসাব</h2>
@@ -703,7 +772,6 @@
     </div>
   </div>
 
-  <!-- ৩. বিকাশ / নগদ / রকেট / ব্যাংক জমা ও উত্তোলন -->
   <div id="withdrawTab" style="display:none;">
     <div class="card">
       <h2>বিকাশ / নগদ / রকেট / ব্যাংক লেনদেন</h2>
@@ -734,7 +802,7 @@
     </div>
   </div>
 
-  <!-- পিন যাচাই / পরিবর্তন মডাল -->
+  <!-- পিন মডাল -->
   <div class="modal-backdrop" id="pinModal">
     <div class="modal-box">
       <h3 id="pinModalTitle">পিন দিন</h3>
@@ -748,7 +816,7 @@
     </div>
   </div>
 
-  <!-- নিষ্পত্তির মাধ্যম নির্বাচন মডাল -->
+  <!-- নিষ্পত্তি মডাল -->
   <div class="modal-backdrop" id="settleModal">
     <div class="modal-box">
       <h3>কোন মাধ্যমে নিষ্পত্তি হয়েছে?</h3>
@@ -768,6 +836,7 @@
   <script type="module">
     const LOCAL_KEY = "amar_hisab_khata_v2";
     const PIN_KEY = "amar_hisab_khata_pin";
+    const AVATAR_KEY = "amar_hisab_khata_avatar";
     const DEFAULT_PIN = "1234";
 
     const firebaseConfig = {
@@ -797,26 +866,20 @@
       cash: "ক্যাশ"
     };
 
-    let state = { months: {} };
+    let state = { months: {}, avatar: "" };
     try {
       const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || '{"months":{}}');
       if (saved && typeof saved === "object" && saved.months) state = saved;
     } catch {}
 
-    const unlockedScopes = {
-      income: false,
-      balance: false,
-      receivable: false,
-      wallet: false
-    };
+    const savedAvatar = localStorage.getItem(AVATAR_KEY) || state.avatar || "";
+    if (savedAvatar) {
+      document.getElementById("ownerAvatarImg").src = savedAvatar;
+    }
 
-    let pendingAction = null;
-    let pendingScope = null;
-    let pinModalMode = "unlock";
-    let settlingLoanIndex = null;
-
-    let db = null;
-    let firestoreApi = null;
+    const unlockedScopes = { income: false, balance: false, receivable: false, wallet: false };
+    let pendingAction = null, pendingScope = null, pinModalMode = "unlock", settlingLoanIndex = null;
+    let db = null, firestoreApi = null;
 
     const monthSelect = document.getElementById("monthSelect");
     const monthLabel = document.getElementById("monthLabel");
@@ -828,35 +891,61 @@
     document.getElementById("loanDate").value = todayStr;
     document.getElementById("withdrawDate").value = todayStr;
 
-    function getSavedPin() {
-      return localStorage.getItem(PIN_KEY) || DEFAULT_PIN;
-    }
+    // ছবি আপলোড ও রিসাইজ
+    const avatarInput = document.getElementById("avatarFileInput");
+    document.getElementById("avatarWrap").addEventListener("click", () => avatarInput.click());
+    document.getElementById("avatarEditBtn").addEventListener("click", () => avatarInput.click());
+
+    avatarInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement("canvas");
+          const size = 240;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          document.getElementById("ownerAvatarImg").src = dataUrl;
+          localStorage.setItem(AVATAR_KEY, dataUrl);
+          state.avatar = dataUrl;
+          await persist();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function getSavedPin() { return localStorage.getItem(PIN_KEY) || DEFAULT_PIN; }
 
     function openPinModal(mode, scope = null, actionCallback = null, labelText = "") {
       pinModalMode = mode;
       pendingScope = scope;
       pendingAction = actionCallback;
       const modal = document.getElementById("pinModal");
-      const title = document.getElementById("pinModalTitle");
-      const desc = document.getElementById("pinModalDesc");
       const pinInput = document.getElementById("pinInput");
       const newPinInput = document.getElementById("newPinInput");
-
       pinInput.value = "";
       newPinInput.value = "";
 
       if (mode === "change") {
-        title.textContent = "পিন পরিবর্তন করুন";
-        desc.textContent = "বর্তমান পিন এবং নতুন পিন লিখুন (ডিফল্ট পিন: 1234)";
+        document.getElementById("pinModalTitle").textContent = "পিন পরিবর্তন করুন";
+        document.getElementById("pinModalDesc").textContent = "বর্তমান পিন এবং নতুন পিন লিখুন (ডিফল্ট পিন: 1234)";
         pinInput.placeholder = "বর্তমান পিন";
         newPinInput.style.display = "block";
       } else {
-        title.textContent = labelText ? `${labelText} — পিন দিন` : "পিন যাচাই করুন";
-        desc.textContent = "শুধুমাত্র এই অপশনটি দেখতে বা কাজ করতে পিন দিন (ডিফল্ট: 1234)";
+        document.getElementById("pinModalTitle").textContent = labelText ? `${labelText} — পিন দিন` : "পিন যাচাই করুন";
+        document.getElementById("pinModalDesc").textContent = "শুধুমাত্র এই অপশনটি দেখতে বা কাজ করতে পিন দিন (ডিফল্ট: 1234)";
         pinInput.placeholder = "পিন লিখুন";
         newPinInput.style.display = "none";
       }
-
       modal.classList.add("show");
       setTimeout(() => pinInput.focus(), 50);
     }
@@ -868,10 +957,7 @@
     }
 
     function requirePinForAction(labelText, callback, scopeToUnlock = null) {
-      if (scopeToUnlock && unlockedScopes[scopeToUnlock]) {
-        callback();
-        return;
-      }
+      if (scopeToUnlock && unlockedScopes[scopeToUnlock]) { callback(); return; }
       openPinModal("unlock", scopeToUnlock, callback, labelText);
     }
 
@@ -879,28 +965,17 @@
     document.getElementById("pinConfirmBtn").addEventListener("click", () => {
       const entered = document.getElementById("pinInput").value.trim();
       const currentPin = getSavedPin();
-
       if (pinModalMode === "change") {
         const nextPin = document.getElementById("newPinInput").value.trim();
-        if (entered !== currentPin) {
-          alert("বর্তমান পিন সঠিক নয়!");
-          return;
-        }
-        if (nextPin.length < 4) {
-          alert("নতুন পিন কমপক্ষে ৪ সংখ্যার হতে হবে।");
-          return;
-        }
+        if (entered !== currentPin) return alert("বর্তমান পিন সঠিক নয়!");
+        if (nextPin.length < 4) return alert("নতুন পিন কমপক্ষে ৪ সংখ্যার হতে হবে।");
         localStorage.setItem(PIN_KEY, nextPin);
         closePinModal();
         render();
-        alert("পিন সফলভাবে পরিবর্তন হয়েছে!");
-        return;
+        return alert("পিন সফলভাবে পরিবর্তন হয়েছে!");
       }
-
       if (entered === currentPin) {
-        if (pendingScope && unlockedScopes.hasOwnProperty(pendingScope)) {
-          unlockedScopes[pendingScope] = true;
-        }
+        if (pendingScope && unlockedScopes.hasOwnProperty(pendingScope)) unlockedScopes[pendingScope] = true;
         const fn = pendingAction;
         closePinModal();
         render();
@@ -910,7 +985,6 @@
       }
     });
 
-    // ড্রপডাউন টগল (ব্যাকআপ ও পিন)
     const backupDropdown = document.getElementById("backupDropdown");
     const pinDropdown = document.getElementById("pinDropdown");
 
@@ -919,13 +993,11 @@
       pinDropdown.classList.remove("open");
       backupDropdown.classList.toggle("open");
     });
-
     document.getElementById("pinMenuBtn").addEventListener("click", (e) => {
       e.stopPropagation();
       backupDropdown.classList.remove("open");
       pinDropdown.classList.toggle("open");
     });
-
     document.addEventListener("click", (e) => {
       if (!backupDropdown.contains(e.target)) backupDropdown.classList.remove("open");
       if (!pinDropdown.contains(e.target)) pinDropdown.classList.remove("open");
@@ -937,33 +1009,25 @@
       document.getElementById("walletCard").classList.remove("open");
       render();
     });
-
     document.getElementById("changePinBtn").addEventListener("click", () => {
       pinDropdown.classList.remove("open");
       openPinModal("change");
     });
-
-    // মাসিক আয় ইনপুট আনলক
     document.getElementById("incomeMaskedBox").addEventListener("click", () => {
       openPinModal("unlock", "income", null, "মাসিক আয়");
     });
 
     function formatMonthName(ym) {
       const [y, m] = ym.split("-");
-      const date = new Date(Number(y), Number(m) - 1, 1);
-      return date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
     }
 
     function populateMonths() {
       const set = new Set(Object.keys(state.months || {}));
       set.add("2026-12");
-
       for (const y of [2027, 2028]) {
-        for (let m = 1; m <= 12; m++) {
-          set.add(`${y}-${String(m).padStart(2, "0")}`);
-        }
+        for (let m = 1; m <= 12; m++) set.add(`${y}-${String(m).padStart(2, "0")}`);
       }
-
       const sorted = Array.from(set).sort().reverse();
       const prev = monthSelect.value || "2026-12";
       monthSelect.innerHTML = "";
@@ -978,20 +1042,10 @@
 
     function getMonthData(ym) {
       if (!state.months[ym]) {
-        state.months[ym] = {
-          income: 0,
-          expenses: [],
-          loans: [],
-          withdrawals: [],
-          wallets: { bkash: 0, nagad: 0, rocket: 0 }
-        };
+        state.months[ym] = { income: 0, expenses: [], loans: [], withdrawals: [], wallets: { bkash: 0, nagad: 0, rocket: 0 } };
       }
-      if (!Array.isArray(state.months[ym].withdrawals)) {
-        state.months[ym].withdrawals = [];
-      }
-      if (!state.months[ym].wallets) {
-        state.months[ym].wallets = { bkash: 0, nagad: 0, rocket: 0 };
-      }
+      if (!Array.isArray(state.months[ym].withdrawals)) state.months[ym].withdrawals = [];
+      if (!state.months[ym].wallets) state.months[ym].wallets = { bkash: 0, nagad: 0, rocket: 0 };
       return state.months[ym];
     }
 
@@ -1005,12 +1059,9 @@
       localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
       if (db && firestoreApi) {
         try {
-          await firestoreApi.setDoc(
-            firestoreApi.doc(db, "hisab_khata", "main_record"),
-            { data: JSON.stringify(state), updatedAt: Date.now() }
-          );
-          syncStatus.textContent = "ফোন + Firebase ক্লাউডে লাইভ সংরক্ষিত";
-        } catch (e) {
+          await firestoreApi.setDoc(firestoreApi.doc(db, "hisab_khata", "main_record"), { data: JSON.stringify(state), updatedAt: Date.now() });
+          syncStatus.textContent = "ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত";
+        } catch {
           syncStatus.textContent = "ফোনে সেভ আছে (ক্লাউড সিঙ্ক অফলাইন)";
         }
       }
@@ -1019,36 +1070,23 @@
     function renderCategoryDropdowns(expenses) {
       const grouped = { bazar: [], transport: [], breakfast: [], lunch: [], recharge: [], other: [] };
       const totals = { bazar: 0, transport: 0, breakfast: 0, lunch: 0, recharge: 0, other: 0 };
-
       expenses.forEach((item) => {
         const cat = grouped[item.category] ? item.category : "other";
         const amt = Number(item.amount || 0);
         totals[cat] += amt;
         grouped[cat].push({ ...item, amount: amt });
       });
-
       Object.keys(totals).forEach((cat) => {
         document.getElementById(`cat_${cat}`).textContent = totals[cat];
         const panel = document.getElementById(`panel_${cat}`);
         const items = grouped[cat];
-
         if (!items.length) {
           panel.innerHTML = `<div class="cat-empty">এই খাতে কোনো খরচ নেই</div>`;
           return;
         }
-
         panel.innerHTML = items.map((item) => {
-          const labelPrefix = cat === "recharge" ? "নম্বর/বিবরণ: " : "বিবরণ: ";
-          const noteText = item.note ? `${labelPrefix}${item.note}` : "বিবরণ দেওয়া হয়নি";
-          return `
-            <div class="cat-detail-item">
-              <div>
-                <div><strong>তারিখ: ${item.date || "—"}</strong></div>
-                <div class="cat-detail-meta">${noteText}</div>
-              </div>
-              <strong class="red">৳ ${item.amount}</strong>
-            </div>
-          `;
+          const prefix = cat === "recharge" ? "নম্বর/বিবরণ: " : "বিবরণ: ";
+          return `<div class="cat-detail-item"><div><div><strong>তারিখ: ${item.date || "—"}</strong></div><div class="cat-detail-meta">${item.note ? prefix + item.note : "বিবরণ দেওয়া হয়নি"}</div></div><strong class="red">৳ ${item.amount}</strong></div>`;
         }).join("");
       });
     }
@@ -1059,9 +1097,7 @@
       monthLabel.textContent = formatMonthName(ym);
 
       const anyUnlocked = Object.values(unlockedScopes).some(Boolean);
-      document.getElementById("lockIndicator").textContent = anyUnlocked
-        ? "🔓 নির্বাচিত অপশন খোলা আছে"
-        : "🔒 ব্যালেন্স দেখতে ঘরে ক্লিক করে পিন দিন";
+      document.getElementById("headerLockIcon").textContent = anyUnlocked ? "🔓" : "🔒";
 
       const incomeMaskedBox = document.getElementById("incomeMaskedBox");
       const incomeInput = document.getElementById("incomeInput");
@@ -1078,85 +1114,49 @@
       let totalExp = 0;
       const expList = document.getElementById("expenseList");
       expList.innerHTML = "";
-
-      if (mData.expenses.length === 0) {
+      if (!mData.expenses.length) {
         expList.innerHTML = `<li class="item-meta">এখনো কোনো খরচ যোগ করা হয়নি</li>`;
       } else {
         mData.expenses.forEach((item, idx) => {
           const amt = Number(item.amount || 0);
           totalExp += amt;
-
           const li = document.createElement("li");
-          li.innerHTML = `
-            <div>
-              <div class="item-title">${CAT_LABELS[item.category] || "খরচ"}${item.note ? " — " + item.note : ""}</div>
-              <div class="item-meta">${item.date || ""}</div>
-            </div>
-            <div class="mini-actions">
-              <strong class="red">৳ ${amt}</strong>
-              <button class="btn-xs btn-danger" data-del-exp="${idx}" type="button">মুছুন</button>
-            </div>
-          `;
+          li.innerHTML = `<div><div class="item-title">${CAT_LABELS[item.category] || "খরচ"}${item.note ? " — " + item.note : ""}</div><div class="item-meta">${item.date || ""}</div></div><div class="mini-actions"><strong class="red">৳ ${amt}</strong><button class="btn-xs btn-danger" data-del-exp="${idx}" type="button">মুছুন</button></div>`;
           expList.appendChild(li);
         });
       }
-
       renderCategoryDropdowns(mData.expenses);
 
-      let totalReceivable = 0;
-      let totalPayable = 0;
+      let totalReceivable = 0, totalPayable = 0;
       const walletLogs = [];
       const loanList = document.getElementById("loanList");
       loanList.innerHTML = "";
-
-      if (mData.loans.length === 0) {
+      if (!mData.loans.length) {
         loanList.innerHTML = `<li class="item-meta">কোনো ধার বা পাওনার হিসাব নেই</li>`;
       } else {
         mData.loans.forEach((item, idx) => {
           const amt = Number(item.amount || 0);
           const type = normalizeLoanType(item.type);
           const methodName = item.method ? METHOD_LABELS[item.method] || item.method : "";
-
           if (!item.settled) {
             if (type === "owed") totalPayable += amt;
             else totalReceivable += amt;
           } else if ((type === "due" || type === "given") && item.settledMethod) {
             walletLogs.push(`${item.person}: +৳${amt} (${METHOD_LABELS[item.settledMethod] || item.settledMethod})`);
           }
-
-          const methodTag = item.settled && item.settledMethod
-            ? ` (${METHOD_LABELS[item.settledMethod] || item.settledMethod})`
-            : (methodName ? ` • ${methodName}` : "");
-
-          const badgeClass = item.settled
-            ? "badge-settled"
-            : (type === "owed" ? "badge-owed" : (type === "given" ? "badge-given" : "badge-due"));
-          const badgeText = item.settled
-            ? `পরিশোধিত${methodTag}`
-            : (type === "owed" ? `দেনা${methodTag}` : (type === "given" ? `ধার দিয়েছি${methodTag}` : `পাওনা${methodTag}`));
-
+          const methodTag = item.settled && item.settledMethod ? ` (${METHOD_LABELS[item.settledMethod] || item.settledMethod})` : (methodName ? ` • ${methodName}` : "");
+          const badgeClass = item.settled ? "badge-settled" : (type === "owed" ? "badge-owed" : (type === "given" ? "badge-given" : "badge-due"));
+          const badgeText = item.settled ? `পরিশোধিত${methodTag}` : (type === "owed" ? `দেনা${methodTag}` : (type === "given" ? `ধার দিয়েছি${methodTag}` : `পাওনা${methodTag}`));
           const li = document.createElement("li");
-          li.innerHTML = `
-            <div>
-              <div class="item-title"><span class="badge ${badgeClass}">${badgeText}</span> ${item.person}</div>
-              <div class="item-meta">${item.date || ""} ${item.note ? "• " + item.note : ""}</div>
-            </div>
-            <div class="mini-actions">
-              <strong class="${type === "owed" ? "red" : (type === "given" ? "amber" : "green")}">৳ ${amt}</strong>
-              <button class="btn-xs btn-dark" data-toggle-loan="${idx}" type="button">${item.settled ? "বাকি" : "নিষ্পত্তি"}</button>
-              <button class="btn-xs btn-danger" data-del-loan="${idx}" type="button">মুছুন</button>
-            </div>
-          `;
+          li.innerHTML = `<div><div class="item-title"><span class="badge ${badgeClass}">${badgeText}</span> ${item.person}</div><div class="item-meta">${item.date || ""} ${item.note ? "• " + item.note : ""}</div></div><div class="mini-actions"><strong class="${type === "owed" ? "red" : (type === "given" ? "amber" : "green")}">৳ ${amt}</strong><button class="btn-xs btn-dark" data-toggle-loan="${idx}" type="button">${item.settled ? "বাকি" : "নিষ্পত্তি"}</button><button class="btn-xs btn-danger" data-del-loan="${idx}" type="button">মুছুন</button></div>`;
           loanList.appendChild(li);
         });
       }
 
-      let totalWithdrawn = 0;
-      let totalDeposited = 0;
+      let totalWithdrawn = 0, totalDeposited = 0;
       const withdrawList = document.getElementById("withdrawList");
       withdrawList.innerHTML = "";
-
-      if (mData.withdrawals.length === 0) {
+      if (!mData.withdrawals.length) {
         withdrawList.innerHTML = `<li class="item-meta">কোনো লেনদেনের হিসাব নেই</li>`;
       } else {
         mData.withdrawals.forEach((w, idx) => {
@@ -1164,39 +1164,16 @@
           const isDeposit = w.action === "deposit";
           if (isDeposit) {
             totalDeposited += amt;
-            if (w.source === "bkash" || w.source === "nagad" || w.source === "rocket") {
-              walletLogs.push(`${w.purpose || "জমা"}: +৳${amt} (${METHOD_LABELS[w.source]})`);
-            }
-          } else {
-            totalWithdrawn += amt;
-          }
-
+            if (["bkash", "nagad", "rocket"].includes(w.source)) walletLogs.push(`${w.purpose || "জমা"}: +৳${amt} (${METHOD_LABELS[w.source]})`);
+          } else totalWithdrawn += amt;
           const srcName = METHOD_LABELS[w.source] || "ওয়ালেট";
-          const badgeCls = w.source === "bkash"
-            ? "badge-bkash"
-            : (w.source === "nagad" ? "badge-nagad" : (w.source === "rocket" ? "badge-rocket" : "badge-bank"));
-          const typeBadge = isDeposit
-            ? `<span class="badge badge-in">জমা</span>`
-            : `<span class="badge badge-out">উত্তোলন</span>`;
-
+          const badgeCls = w.source === "bkash" ? "badge-bkash" : (w.source === "nagad" ? "badge-nagad" : (w.source === "rocket" ? "badge-rocket" : "badge-bank"));
+          const typeBadge = isDeposit ? `<span class="badge badge-in">জমা</span>` : `<span class="badge badge-out">উত্তোলন</span>`;
           const details = [];
           if (w.givenTo) details.push(isDeposit ? `উৎস/ব্যক্তি: ${w.givenTo}` : `কাকে দিয়েছি: ${w.givenTo}`);
           if (w.purpose) details.push(`বাবদ: ${w.purpose}`);
-
           const li = document.createElement("li");
-          li.innerHTML = `
-            <div>
-              <div class="item-title">
-                ${typeBadge}<span class="badge ${badgeCls}">${srcName}</span>
-                ${w.purpose || w.givenTo || (isDeposit ? "টাকা জমা" : "উত্তোলন")}
-              </div>
-              <div class="item-meta">${details.join(" • ")}${details.length && w.date ? " • " : ""}${w.date || ""}</div>
-            </div>
-            <div class="mini-actions">
-              <strong class="${isDeposit ? "green" : "purple"}">${isDeposit ? "+" : "-"}৳ ${amt}</strong>
-              <button class="btn-xs btn-danger" data-del-withdraw="${idx}" type="button">মুছুন</button>
-            </div>
-          `;
+          li.innerHTML = `<div><div class="item-title">${typeBadge}<span class="badge ${badgeCls}">${srcName}</span> ${w.purpose || w.givenTo || (isDeposit ? "টাকা জমা" : "উত্তোলন")}</div><div class="item-meta">${details.join(" • ")}${details.length && w.date ? " • " : ""}${w.date || ""}</div></div><div class="mini-actions"><strong class="${isDeposit ? "green" : "purple"}">${isDeposit ? "+" : "-"}৳ ${amt}</strong><button class="btn-xs btn-danger" data-del-withdraw="${idx}" type="button">মুছুন</button></div>`;
           withdrawList.appendChild(li);
         });
       }
@@ -1213,10 +1190,8 @@
 
       document.getElementById("totalIncomeDisplay").textContent = unlockedScopes.income ? `৳ ${income}` : "••••••";
       document.getElementById("icon_income").textContent = unlockedScopes.income ? "🔓" : "🔒";
-
       document.getElementById("balanceAmountDisplay").textContent = unlockedScopes.balance ? `৳ ${balance}` : "••••••";
       document.getElementById("icon_balance").textContent = unlockedScopes.balance ? "🔓" : "🔒";
-
       document.getElementById("totalReceivableDisplay").textContent = unlockedScopes.receivable ? `৳ ${totalReceivable}` : "••••••";
       document.getElementById("icon_receivable").textContent = unlockedScopes.receivable ? "🔓" : "🔒";
 
@@ -1226,9 +1201,7 @@
         document.getElementById("w_bkash").textContent = `৳ ${wallets.bkash || 0}`;
         document.getElementById("w_nagad").textContent = `৳ ${wallets.nagad || 0}`;
         document.getElementById("w_rocket").textContent = `৳ ${wallets.rocket || 0}`;
-        document.getElementById("walletHistory").innerHTML = walletLogs.length
-          ? `সর্বশেষ জমা: ${walletLogs.slice(0, 4).join(", ")}`
-          : "টাকা এড বা পাওনা নিষ্পত্তি করলে ব্যালেন্স বাড়বে";
+        document.getElementById("walletHistory").innerHTML = walletLogs.length ? `সর্বশেষ জমা: ${walletLogs.slice(0, 4).join(", ")}` : "টাকা এড বা পাওনা নিষ্পত্তি করলে ব্যালেন্স বাড়বে";
       } else {
         document.getElementById("walletTotalDisplay").textContent = "••••••";
         document.getElementById("icon_wallet").textContent = "🔒";
@@ -1242,18 +1215,10 @@
     document.querySelectorAll("[data-card-lock]").forEach((card) => {
       card.addEventListener("click", () => {
         const scope = card.dataset.cardLock;
-        const names = {
-          income: "মোট মাসিক আয়",
-          balance: "অবশিষ্ট ব্যালেন্স",
-          receivable: "পাওনা (টাকা পাব)",
-          wallet: "বিকাশ/নগদ/রকেট ব্যালেন্স"
-        };
-
+        const names = { income: "মোট মাসিক আয়", balance: "অবশিষ্ট ব্যালেন্স", receivable: "পাওনা (টাকা পাব)", wallet: "বিকাশ/নগদ/রকেট ব্যালেন্স" };
         if (!unlockedScopes[scope]) {
           openPinModal("unlock", scope, () => {
-            if (scope === "wallet") {
-              document.getElementById("walletCard").classList.add("open");
-            }
+            if (scope === "wallet") document.getElementById("walletCard").classList.add("open");
           }, names[scope]);
         } else if (scope === "wallet") {
           document.getElementById("walletCard").classList.toggle("open");
@@ -1263,19 +1228,14 @@
 
     document.getElementById("categoryDropdowns").addEventListener("click", (e) => {
       const trigger = e.target.closest(".cat-trigger");
-      if (!trigger) return;
-      const box = trigger.closest(".cat-dropdown");
-      if (box) box.classList.toggle("open");
+      if (trigger) trigger.closest(".cat-dropdown")?.classList.toggle("open");
     });
-
     monthSelect.addEventListener("change", render);
 
     document.getElementById("saveIncomeBtn").addEventListener("click", () => {
       requirePinForAction("মাসিক আয় সংরক্ষণ", async () => {
-        const val = Number(document.getElementById("incomeInput").value || 0);
-        getMonthData(monthSelect.value).income = val;
-        await persist();
-        render();
+        getMonthData(monthSelect.value).income = Number(document.getElementById("incomeInput").value || 0);
+        await persist(); render();
       }, "income");
     });
 
@@ -1285,24 +1245,19 @@
       const amount = Number(document.getElementById("expAmount").value);
       const date = document.getElementById("expDate").value || todayStr;
       if (!amount || amount <= 0) return;
-
       requirePinForAction("নতুন খরচ যোগ", async () => {
         getMonthData(monthSelect.value).expenses.unshift({ category, note, amount, date });
-        document.getElementById("expNote").value = "";
-        document.getElementById("expAmount").value = "";
-        await persist();
-        render();
+        document.getElementById("expNote").value = ""; document.getElementById("expAmount").value = "";
+        await persist(); render();
       });
     });
 
     document.getElementById("expenseList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-del-exp]");
       if (!btn) return;
-      const idx = Number(btn.dataset.delExp);
       requirePinForAction("খরচ মুছা", async () => {
-        getMonthData(monthSelect.value).expenses.splice(idx, 1);
-        await persist();
-        render();
+        getMonthData(monthSelect.value).expenses.splice(Number(btn.dataset.delExp), 1);
+        await persist(); render();
       });
     });
 
@@ -1314,57 +1269,37 @@
       const note = document.getElementById("loanNote").value.trim();
       const date = document.getElementById("loanDate").value || todayStr;
       if (!person || !amount || amount <= 0) return;
-
-      const scope = type === "given" ? "wallet" : null;
       requirePinForAction("ধার/পাওনা যোগ", async () => {
         const mData = getMonthData(monthSelect.value);
         mData.loans.unshift({ type, method, person, amount, note, date, settled: false });
-
         if (type === "given" && mData.wallets[method] !== undefined) {
           mData.wallets[method] = Math.max(0, Number(mData.wallets[method] || 0) - amount);
         }
-
-        document.getElementById("loanPerson").value = "";
-        document.getElementById("loanAmount").value = "";
-        document.getElementById("loanNote").value = "";
-        await persist();
-        render();
-      }, scope);
+        document.getElementById("loanPerson").value = ""; document.getElementById("loanAmount").value = ""; document.getElementById("loanNote").value = "";
+        await persist(); render();
+      }, type === "given" ? "wallet" : null);
     });
 
     document.getElementById("loanList").addEventListener("click", (e) => {
       const toggleBtn = e.target.closest("[data-toggle-loan]");
       const delBtn = e.target.closest("[data-del-loan]");
       const mData = getMonthData(monthSelect.value);
-
       if (toggleBtn) {
         const idx = Number(toggleBtn.dataset.toggleLoan);
         requirePinForAction("হিসাব নিষ্পত্তি", async () => {
           const item = mData.loans[idx];
           const type = normalizeLoanType(item.type);
-
           if (!item.settled) {
             if (type === "due" || type === "given") {
               settlingLoanIndex = idx;
-              document.getElementById("settleModalDesc").textContent =
-                `${item.person}-এর কাছ থেকে ৳${item.amount} কিসের মাধ্যমে ফেরত পেয়েছেন?`;
+              document.getElementById("settleModalDesc").textContent = `${item.person}-এর কাছ থেকে ৳${item.amount} কিসের মাধ্যমে ফেরত পেয়েছেন?`;
               document.getElementById("settleModal").classList.add("show");
-            } else {
-              item.settled = true;
-              await persist();
-              render();
-            }
+            } else { item.settled = true; await persist(); render(); }
           } else {
             if ((type === "due" || type === "given") && item.settledMethod && mData.wallets[item.settledMethod] !== undefined) {
-              mData.wallets[item.settledMethod] = Math.max(
-                0,
-                Number(mData.wallets[item.settledMethod] || 0) - Number(item.amount || 0)
-              );
+              mData.wallets[item.settledMethod] = Math.max(0, Number(mData.wallets[item.settledMethod] || 0) - Number(item.amount || 0));
             }
-            item.settled = false;
-            delete item.settledMethod;
-            await persist();
-            render();
+            item.settled = false; delete item.settledMethod; await persist(); render();
           }
         });
       } else if (delBtn) {
@@ -1377,40 +1312,28 @@
               mData.wallets[item.method] = Number(mData.wallets[item.method] || 0) + Number(item.amount || 0);
             }
             if (item.settled && (type === "due" || type === "given") && item.settledMethod && mData.wallets[item.settledMethod] !== undefined) {
-              mData.wallets[item.settledMethod] = Math.max(
-                0,
-                Number(mData.wallets[item.settledMethod] || 0) - Number(item.amount || 0)
-              );
+              mData.wallets[item.settledMethod] = Math.max(0, Number(mData.wallets[item.settledMethod] || 0) - Number(item.amount || 0));
             }
           }
-          mData.loans.splice(idx, 1);
-          await persist();
-          render();
+          mData.loans.splice(idx, 1); await persist(); render();
         });
       }
     });
 
     document.getElementById("settleCancelBtn").addEventListener("click", () => {
-      settlingLoanIndex = null;
-      document.getElementById("settleModal").classList.remove("show");
+      settlingLoanIndex = null; document.getElementById("settleModal").classList.remove("show");
     });
-
     document.getElementById("settleConfirmBtn").addEventListener("click", async () => {
       if (settlingLoanIndex === null) return;
       const mData = getMonthData(monthSelect.value);
       const item = mData.loans[settlingLoanIndex];
       const method = document.getElementById("settleMethodSelect").value;
-
       if (item) {
-        item.settled = true;
-        item.settledMethod = method;
+        item.settled = true; item.settledMethod = method;
         mData.wallets[method] = Number(mData.wallets[method] || 0) + Number(item.amount || 0);
       }
-
-      settlingLoanIndex = null;
-      document.getElementById("settleModal").classList.remove("show");
-      await persist();
-      render();
+      settlingLoanIndex = null; document.getElementById("settleModal").classList.remove("show");
+      await persist(); render();
     });
 
     document.getElementById("addWithdrawBtn").addEventListener("click", () => {
@@ -1421,45 +1344,32 @@
       const purpose = document.getElementById("withdrawPurpose").value.trim();
       const date = document.getElementById("withdrawDate").value || todayStr;
       if (!amount || amount <= 0) return;
-
-      const label = action === "deposit" ? "ওয়ালেটে টাকা জমা" : "টাকা উত্তোলন";
-      requirePinForAction(label, async () => {
+      requirePinForAction(action === "deposit" ? "ওয়ালেটে টাকা জমা" : "টাকা উত্তোলন", async () => {
         const mData = getMonthData(monthSelect.value);
         mData.withdrawals.unshift({ action, source, amount, givenTo, purpose, date });
-
         if (mData.wallets[source] !== undefined) {
-          if (action === "deposit") {
-            mData.wallets[source] = Number(mData.wallets[source] || 0) + amount;
-          } else {
-            mData.wallets[source] = Math.max(0, Number(mData.wallets[source] || 0) - amount);
-          }
+          mData.wallets[source] = action === "deposit"
+            ? Number(mData.wallets[source] || 0) + amount
+            : Math.max(0, Number(mData.wallets[source] || 0) - amount);
         }
-
-        document.getElementById("withdrawAmount").value = "";
-        document.getElementById("withdrawTo").value = "";
-        document.getElementById("withdrawPurpose").value = "";
-        await persist();
-        render();
+        document.getElementById("withdrawAmount").value = ""; document.getElementById("withdrawTo").value = ""; document.getElementById("withdrawPurpose").value = "";
+        await persist(); render();
       }, "wallet");
     });
 
     document.getElementById("withdrawList").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-del-withdraw]");
       if (!btn) return;
-      const idx = Number(btn.dataset.delWithdraw);
       requirePinForAction("লেনদেন মুছা", async () => {
         const mData = getMonthData(monthSelect.value);
+        const idx = Number(btn.dataset.delWithdraw);
         const w = mData.withdrawals[idx];
         if (w && mData.wallets[w.source] !== undefined) {
-          if (w.action === "deposit") {
-            mData.wallets[w.source] = Math.max(0, Number(mData.wallets[w.source] || 0) - Number(w.amount || 0));
-          } else {
-            mData.wallets[w.source] = Number(mData.wallets[w.source] || 0) + Number(w.amount || 0);
-          }
+          mData.wallets[w.source] = w.action === "deposit"
+            ? Math.max(0, Number(mData.wallets[w.source] || 0) - Number(w.amount || 0))
+            : Number(mData.wallets[w.source] || 0) + Number(w.amount || 0);
         }
-        mData.withdrawals.splice(idx, 1);
-        await persist();
-        render();
+        mData.withdrawals.splice(idx, 1); await persist(); render();
       });
     });
 
@@ -1478,9 +1388,7 @@
       backupDropdown.classList.remove("open");
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `hisab-khata-backup-${todayStr}.json`;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = `hisab-khata-backup-${todayStr}.json`; a.click();
     });
 
     document.getElementById("restoreBtn").addEventListener("click", () => {
@@ -1489,35 +1397,30 @@
     });
 
     document.getElementById("restoreFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
+      const file = e.target.files[0]; if (!file) return;
       const reader = new FileReader();
       reader.onload = async (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && parsed.months) {
             state = parsed;
-            populateMonths();
-            await persist();
-            render();
-            alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
+            if (state.avatar) {
+              document.getElementById("ownerAvatarImg").src = state.avatar;
+              localStorage.setItem(AVATAR_KEY, state.avatar);
+            }
+            populateMonths(); await persist(); render(); alert("ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!");
           }
-        } catch {
-          alert("সঠিক JSON ব্যাকআপ ফাইল দিন।");
-        }
+        } catch { alert("সঠিক JSON ব্যাকআপ ফাইল দিন।"); }
       };
       reader.readAsText(file);
     });
 
     document.getElementById("csvBtn").addEventListener("click", () => {
       backupDropdown.classList.remove("open");
-      const ym = monthSelect.value;
-      const mData = getMonthData(ym);
+      const ym = monthSelect.value; const mData = getMonthData(ym);
       let csv = "ধরন,খাত/ব্যক্তি,বিবরণ,টাকা,তারিখ\n";
       csv += `মাসিক আয়,বেতন/আয়,,${mData.income || 0},${ym}\n`;
-      mData.expenses.forEach((x) => {
-        csv += `দৈনিক খরচ,${CAT_LABELS[x.category] || x.category},"${(x.note || "").replace(/"/g, '""')}",${x.amount},${x.date}\n`;
-      });
+      mData.expenses.forEach((x) => { csv += `দৈনিক খরচ,${CAT_LABELS[x.category] || x.category},"${(x.note || "").replace(/"/g, '""')}",${x.amount},${x.date}\n`; });
       mData.loans.forEach((l) => {
         const type = normalizeLoanType(l.type);
         const t = type === "owed" ? "দেনা" : (type === "given" ? "ধার দিয়েছি" : "পাওনা");
@@ -1533,24 +1436,15 @@
       });
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `hisab-${ym}.csv`;
-      a.click();
+      a.href = URL.createObjectURL(blob); a.download = `hisab-${ym}.csv`; a.click();
     });
 
     document.getElementById("clearMonthBtn").addEventListener("click", () => {
       backupDropdown.classList.remove("open");
       requirePinForAction("মাসের হিসাব মুছা", async () => {
         if (!confirm("এই মাসের সব হিসাব মুছে ফেলতে চান?")) return;
-        state.months[monthSelect.value] = {
-          income: 0,
-          expenses: [],
-          loans: [],
-          withdrawals: [],
-          wallets: { bkash: 0, nagad: 0, rocket: 0 }
-        };
-        await persist();
-        render();
+        state.months[monthSelect.value] = { income: 0, expenses: [], loans: [], withdrawals: [], wallets: { bkash: 0, nagad: 0, rocket: 0 } };
+        await persist(); render();
       });
     });
 
@@ -1560,17 +1454,19 @@
         firestoreApi = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
         const app = appMod.initializeApp(firebaseConfig);
         db = firestoreApi.getFirestore(app);
-
         firestoreApi.onSnapshot(firestoreApi.doc(db, "hisab_khata", "main_record"), (snap) => {
           if (snap.exists() && snap.data().data) {
             state = JSON.parse(snap.data().data);
             localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-            populateMonths();
-            render();
-            syncStatus.textContent = "ফোন + Firebase ক্লাউডে লাইভ সংরক্ষিত";
+            if (state.avatar) {
+              document.getElementById("ownerAvatarImg").src = state.avatar;
+              localStorage.setItem(AVATAR_KEY, state.avatar);
+            }
+            populateMonths(); render();
+            syncStatus.textContent = "ফোন + Firebase ক্লাউড লাইভ সংরক্ষিত";
           }
         });
-      } catch (e) {
+      } catch {
         syncStatus.textContent = "ফোনে স্থায়ীভাবে সেভ হচ্ছে";
       }
     }
